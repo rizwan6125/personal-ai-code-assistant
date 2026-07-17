@@ -1,0 +1,50 @@
+.file-viewer {
+  display: flex;
+  flex-direction: column;
+
+  height: 100%;
+}
+
+.file-header {
+  padding: 12px 16px;
+
+  border-bottom: 1px solid #333;
+
+  background: #252526;
+}
+
+.file-header h3 {
+  margin: 0;
+
+  font-size: 14px;
+
+  font-weight: 500;
+}
+
+.file-content {
+  flex: 1;
+
+  padding: 16px;
+
+  overflow: auto;
+
+  white-space: pre;
+
+  font-family: Consolas, "Courier New", monospace;
+
+  font-size: 14px;
+
+  line-height: 1.6;
+}
+
+.empty {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  height: 100%;
+
+  color: #888;
+}

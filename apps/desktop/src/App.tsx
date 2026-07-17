@@ -1,0 +1,179 @@
+import { useState } from "react";
+
+import Explorer from "./components/Explorer/Explorer";
+import FileViewer from "./components/Editor/FileViewer";
+import SearchBar from "./components/Search/SearchBar";
+import SearchResults from "./components/Search/SearchResults";
+import IDELayout from "./layouts/IDELayout";
+
+import {
+  readFile,
+  scanProject,
+  searchFiles,
+} from "./services/api";
+
+import type { FileNode } from "./types/FileNode";
+import type { SearchResult } from "./types/SearchResult";
+
+import "./App.css";
+
+function App() {
+  const [projectPath, setProjectPath] = useState("");
+  const [tree, setTree] = useState<FileNode | null>(null);
+
+  const [selectedFile, setSelectedFile] =
+    useState<FileNode | null>(null);
+
+  const [fileContent, setFileContent] = useState("");
+
+  const [searchResults, setSearchResults] =
+    useState<SearchResult[]>([]);
+
+  const [loading, setLoading] = useState(false);
+
+  const [error, setError] = useState("");
+
+  async function handleScan() {
+    if (!projectPath.trim()) return;
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const result = await scanProject(projectPath);
+
+      setTree(result);
+
+      // Reset editor
+      setSelectedFile(null);
+      setFileContent("");
+
+      // Clear previous search results
+      setSearchResults([]);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to scan project.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleFileClick(node: FileNode) {
+    try {
+      const result = await readFile(node.path);
+
+      setSelectedFile(node);
+      setFileContent(result.content);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function handleSearch(query: string) {
+    if (!query.trim()) {
+      setSearchResults([]);
+      return;
+    }
+
+    try {
+      const results = await searchFiles(query);
+
+      setSearchResults(results);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  /**
+   * Opens a file selected from the search results.
+   */
+  async function handleSearchResultClick(
+    result: SearchResult
+  ) {
+    try {
+      const response = await readFile(result.path);
+
+      const node: FileNode = {
+        name: result.name,
+        path: result.path,
+        relativePath: result.relativePath,
+        type: "file",
+      };
+
+      setSelectedFile(node);
+      setFileContent(response.content);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <h1>Personal AI Code Assistant</h1>
+      </header>
+
+      <div className="app-toolbar">
+        <input
+          type="text"
+          placeholder="Enter project path..."
+          value={projectPath}
+          onChange={(e) =>
+            setProjectPath(e.target.value)
+          }
+        />
+
+        <button
+          onClick={handleScan}
+          disabled={loading}
+        >
+          {loading ? "Scanning..." : "Scan"}
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="search-panel">
+        <SearchBar onSearch={handleSearch} />
+
+        <SearchResults
+          results={searchResults}
+          onSelect={handleSearchResultClick}
+        />
+      </div>
+
+      <main className="app-content">
+        {error && <p>{error}</p>}
+
+        {tree && (
+          <IDELayout
+            explorer={
+              <Explorer
+                tree={tree}
+                onFileClick={handleFileClick}
+                selectedFile={selectedFile}
+              />
+            }
+            editor={
+              <FileViewer
+                fileName={selectedFile?.name ?? ""}
+                content={fileContent}
+              />
+            }
+          />
+        )}
+      </main>
+
+      <footer className="app-statusbar">
+        <span>
+          {selectedFile
+            ? `Opened: ${selectedFile.relativePath}`
+            : "Ready"}
+        </span>
+
+        <span>Phase 6</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

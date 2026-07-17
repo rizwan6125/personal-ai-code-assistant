@@ -1,0 +1,53 @@
+.explorer {
+  width: 100%;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: #d4d4d4;
+}
+
+.explorer-row {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.explorer-row:hover {
+  background-color: #2a2d2e;
+}
+
+.explorer-row.selected {
+  background-color: #094771;
+  color: #ffffff;
+}
+
+.explorer-row.selected:hover {
+  background-color: #094771;
+}
+
+.explorer-arrow {
+  width: 18px;
+  text-align: center;
+  color: #c5c5c5;
+  font-size: 11px;
+}
+
+.explorer-icon {
+  width: 20px;
+  text-align: center;
+}
+
+.explorer-name {
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer {
+  overflow-y: auto;
+  height: 100%;
+}

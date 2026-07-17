@@ -1,0 +1,20 @@
+.ide-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+
+  height: 100%;
+}
+
+.ide-sidebar {
+  overflow-y: auto;
+
+  border-right: 1px solid #333;
+
+  background: #252526;
+}
+
+.ide-editor {
+  overflow: auto;
+
+  background: #1e1e1e;
+}

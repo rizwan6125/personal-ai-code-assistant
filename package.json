@@ -1,0 +1,8 @@
+{
+  "name": "personal-ai-code-assistant",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
