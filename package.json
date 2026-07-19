@@ -3,6 +3,10 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
-  ]
+    "packages/*",
+    "server"
+  ],
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  }
 }

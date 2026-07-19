@@ -15,20 +15,23 @@ function Explorer({
   selectedFile,
 }: ExplorerProps) {
   /**
-   * Stores expanded folder relative paths.
+   * Stores the relative paths of all expanded folders.
    */
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     new Set([tree.relativePath])
   );
 
-  function toggleFolder(relativePath: string) {
+  /**
+   * Toggle a folder's expanded/collapsed state.
+   */
+  function toggleFolder(folderPath: string) {
     setExpandedFolders((previous) => {
       const next = new Set(previous);
 
-      if (next.has(relativePath)) {
-        next.delete(relativePath);
+      if (next.has(folderPath)) {
+        next.delete(folderPath);
       } else {
-        next.add(relativePath);
+        next.add(folderPath);
       }
 
       return next;
@@ -37,28 +40,30 @@ function Explorer({
 
   /**
    * Automatically expand all parent folders
-   * of the currently selected file.
+   * whenever a file is selected.
    */
   useEffect(() => {
-    if (!selectedFile) return;
+    if (!selectedFile) {
+      return;
+    }
 
-    const folders = selectedFile.relativePath.split("/");
+    const folders = selectedFile.relativePath.split(/[\\/]/);
 
     setExpandedFolders((previous) => {
       const next = new Set(previous);
 
-      // Keep the project root expanded
+      // Keep the project root expanded.
       next.add(tree.relativePath);
 
-      let current = "";
+      let currentPath = "";
 
-      // Ignore the last segment (the file name)
+      // Ignore the last segment (the file name).
       for (let i = 0; i < folders.length - 1; i++) {
-        current = current
-          ? `${current}/${folders[i]}`
+        currentPath = currentPath
+          ? `${currentPath}/${folders[i]}`
           : folders[i];
 
-        next.add(current);
+        next.add(currentPath);
       }
 
       return next;
@@ -70,8 +75,8 @@ function Explorer({
       <ExplorerNode
         node={tree}
         level={0}
-        selectedFile={selectedFile}
         onFileClick={onFileClick}
+        selectedFile={selectedFile}
         expandedFolders={expandedFolders}
         onToggleFolder={toggleFolder}
       />

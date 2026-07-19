@@ -9,6 +9,7 @@ import IDELayout from "./layouts/IDELayout";
 import {
   readFile,
   scanProject,
+  indexProject,
   searchFiles,
 } from "./services/api";
 
@@ -40,9 +41,11 @@ function App() {
       setLoading(true);
       setError("");
 
-      const result = await scanProject(projectPath);
+const tree = await scanProject(projectPath);
 
-      setTree(result);
+await indexProject(projectPath);
+
+setTree(tree);
 
       // Reset editor
       setSelectedFile(null);
