@@ -1,5 +1,6 @@
-import { ProjectStats } from "../../types/ProjectStats";
-import { ProjectIndex } from "./projectIndex";
+import type { ProjectStats } from "@personal-ai/shared";
+
+import { ProjectIndex } from "./ProjectIndex";
 
 export function generateProjectStats(
   index: ProjectIndex

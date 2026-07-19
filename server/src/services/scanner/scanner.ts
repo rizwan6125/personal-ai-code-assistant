@@ -1,14 +1,13 @@
 import { promises as fs } from "fs";
 import path from "path";
 
-import { FileNode } from "../../types/FileNode";
-import { FileType } from "../../types/FileType";
+import { FileType } from "@personal-ai/shared";
+import type { FileNode } from "@personal-ai/shared";
 
 import { shouldIgnore } from "./ignore";
 
 /**
- * Recursively scans a project directory and builds
- * a tree of FileNode objects.
+ * Recursively scans a directory and builds a file tree.
  */
 export async function scanDirectory(
   directoryPath: string,
@@ -18,7 +17,7 @@ export async function scanDirectory(
     name: path.basename(directoryPath),
     path: directoryPath,
 
-    // Always use forward slashes internally
+    // Normalize to forward slashes for cross-platform consistency
     relativePath: (
       path.relative(rootPath, directoryPath) || "."
     ).replace(/\\/g, "/"),
@@ -32,7 +31,7 @@ export async function scanDirectory(
   });
 
   for (const entry of entries) {
-    // Ignore unwanted files/folders
+    // Ignore unwanted folders/files
     if (shouldIgnore(entry.name)) {
       continue;
     }
@@ -40,7 +39,7 @@ export async function scanDirectory(
     const fullPath = path.join(directoryPath, entry.name);
 
     /**
-     * Directories
+     * Handle directories recursively.
      */
     if (entry.isDirectory()) {
       const childNode = await scanDirectory(
@@ -53,14 +52,14 @@ export async function scanDirectory(
     }
 
     /**
-     * Files
+     * Handle files.
      */
     if (entry.isFile()) {
       const fileNode: FileNode = {
         name: entry.name,
         path: fullPath,
 
-        // Always use forward slashes internally
+        // Normalize to forward slashes
         relativePath: path
           .relative(rootPath, fullPath)
           .replace(/\\/g, "/"),
@@ -73,10 +72,10 @@ export async function scanDirectory(
   }
 
   /**
-   * Sort nodes:
+   * Sort:
    * 1. Directories first
    * 2. Files second
-   * 3. Alphabetically (case-insensitive)
+   * 3. Alphabetically
    */
   rootNode.children?.sort((a, b) => {
     if (a.type !== b.type) {

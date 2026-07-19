@@ -1,4 +1,4 @@
-import { SearchResult } from "../../types/SearchResult";
+import type { SearchResult } from "@personal-ai/shared";
 
 import { ProjectIndex } from "../indexing";
 

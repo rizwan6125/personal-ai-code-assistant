@@ -10,6 +10,10 @@ import indexRouter from "./routes/index.js";
 
 import searchRouter from "./routes/search.js";
 
+import contextRoute from "./routes/context";
+
+import embeddingsRoute from "./routes/embeddings";
+
 const app = express();
 
 const PORT = 3001;
@@ -27,6 +31,8 @@ app.use("/scan", scanRouter);
 app.use("/file", fileRouter);
 app.use("/index", indexRouter);
 app.use("/search", searchRouter);
+app.use("/context", contextRoute);
+app.use("/embeddings", embeddingsRoute);
 
 app.listen(PORT, () => {
   console.log(`🚀 Backend running on http://localhost:${PORT}`);

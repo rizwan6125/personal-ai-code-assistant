@@ -1,4 +1,4 @@
-import { IndexedFile } from "../../types/IndexedFile";
+import type { IndexedFile } from "@personal-ai/shared";
 
 export class ProjectIndex {
   /**

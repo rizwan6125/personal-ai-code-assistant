@@ -1,25 +1,33 @@
 import { stat } from "fs/promises";
 import path from "path";
 
-import { FileNode } from "../../types/FileNode";
-import { FileType } from "../../types/FileType";
-import { IndexedFile } from "../../types/IndexedFile";
+import { FileType } from "@personal-ai/shared";
+import type {
+  FileNode,
+  IndexedFile,
+} from "@personal-ai/shared";
 
-import { ProjectIndex } from "./projectIndex";
+import { ProjectIndex } from "./ProjectIndex";
 import { projectIndex } from "./projectStore";
 
+/**
+ * Builds the project index from the scanned file tree.
+ */
 export async function indexProject(
   root: FileNode
 ): Promise<ProjectIndex> {
-  // Clear previous project
+  // Clear any previously indexed project
   projectIndex.clear();
 
-  // Populate the shared index
+  // Populate the shared project index
   await traverse(root, projectIndex);
 
   return projectIndex;
 }
 
+/**
+ * Recursively traverses the project tree and indexes all files.
+ */
 async function traverse(
   node: FileNode,
   index: ProjectIndex
@@ -33,10 +41,10 @@ async function traverse(
       name: node.name,
       extension: path.extname(node.name).replace(".", ""),
       size: stats.size,
+      lastModified: stats.mtimeMs,
     };
 
     index.add(file);
-
     return;
   }
 
