@@ -1,4 +1,8 @@
 export * from "./AIContext";
+export * from "./ChatMessage";
+export * from "./ChatRequest";
+export * from "./ChatResponse";
+export * from "./ChatServiceRequest"; // ← Must be here
 export * from "./CodeChunk";
 export * from "./ContextFile";
 export * from "./Embedding";
@@ -6,6 +10,11 @@ export * from "./EmbeddingChunk";
 export * from "./FileNode";
 export * from "./FileType";
 export * from "./IndexedFile";
+export * from "./LLMProviderType";
+export * from "./ProjectStats";
+export * from "./Prompt";
+export * from "./ProviderCapabilities";
+export * from "./ProviderConfig";
 export * from "./SearchMatch";
 export * from "./SearchResult";
-export * from "./ProjectStats";
+export * from "./StreamChunk";

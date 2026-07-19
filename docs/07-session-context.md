@@ -2,7 +2,7 @@
 
 Last Updated
 
-2026-07-17
+2026-07-19
 
 ---
 
@@ -14,7 +14,7 @@ Personal AI Code Assistant
 
 # Current Phase
 
-Phase 6 – Search Engine (Debugging)
+Phase 9 – LLM Integration Layer
 
 ---
 
@@ -32,6 +32,13 @@ Phase 6 – Search Engine (Debugging)
 - Project statistics
 - Search service
 - File reader service
+- AI Context Builder
+- File chunking
+- Project context generation
+- Embedding abstraction
+- Dummy embedding provider
+- Vector index
+- Semantic search foundation
 
 ### Current APIs
 
@@ -65,11 +72,7 @@ POST /file
 - Folder expand/collapse
 - Auto-scroll selected file
 - Auto-expand selected file path
-
-### In Progress
-
-- Search debugging
-- Explorer synchronization
+- Search ↔ Explorer synchronization
 
 ---
 
@@ -83,65 +86,54 @@ API Layer
         ▼
 Express Backend
         │
-        ├───────────────┐
-        ▼               ▼
- Scanner Service   Indexing Service
-        │               │
-        ▼               ▼
- File Tree      Project Index
-        │               │
-        └───────┬───────┘
-                ▼
-         Search Service
-                │
-                ▼
-          File Reader
-                │
-                ▼
-         Local File System
+        ├──────────────────────────────────────────────┐
+        ▼                                              ▼
+ Scanner Service                              AI Context Builder
+        │                                              │
+        ▼                                              ▼
+ Project Index                               Chunk Generator
+        │                                              │
+        ▼                                              ▼
+ Search Service                             Embedding Provider
+        │                                              │
+        └──────────────────────┬───────────────────────┘
+                               ▼
+                         Semantic Search
+                               │
+                               ▼
+                        Local File System
 
 ---
 
 # Current Folder Structure
 
+```text
+apps/
+│
+└── desktop/
+
 server/
 │
-├── routes/
-│   ├── health.ts
-│   ├── scan.ts
-│   ├── index.ts
-│   ├── search.ts
-│   └── file.ts
-│
-├── services/
-│   ├── scanner/
-│   ├── indexing/
-│   │   ├── ProjectIndex.ts
-│   │   ├── IndexedFile.ts
-│   │   ├── indexProject.ts
-│   │   ├── generateProjectStats.ts
-│   │   └── projectStore.ts
-│   │
-│   ├── search/
-│   └── file/
-│
-└── types/
-
-apps/
-└── desktop/
-    ├── components/
-    │   ├── Explorer/
-    │   ├── FileViewer/
-    │   ├── SearchBar/
-    │   ├── SearchResults/
-    │   └── IDELayout/
-    │
+└── src/
+    ├── routes/
     ├── services/
-    └── types/
-
-docs/
+    │   ├── scanner/
+    │   ├── indexing/
+    │   ├── search/
+    │   ├── context/
+    │   └── embeddings/
+    └── ...
 
 packages/
+│
+└── shared/
+    ├── src/
+    ├── dist/
+    ├── package.json
+    └── tsup.config.ts
+
+docs/
+```
 
 ---
 
@@ -149,98 +141,60 @@ packages/
 
 ## Backend
 
-- Express backend
-- Health endpoint
-- Recursive scanner
-- Ignore rules
-- Scan API
-- File Reader API
-- Project Index
-- Project Statistics
-- Search API
+- Project scanner
+- Project indexing
+- Search engine
+- File reader
+- AI Context Builder
+- File chunking
+- Project context generation
+- Embedding interfaces
+- Dummy embedding provider
+- Vector index
+- Semantic search foundation
 
 ## Frontend
 
 - IDE layout
 - Recursive Explorer
-- Folder expand/collapse
-- Selected file highlight
 - File Viewer
 - Search Bar
 - Search Results
-- Search → File Viewer integration
+- Search → Explorer integration
 - Auto-scroll selected file
 - Auto-expand Explorer path
+- Explorer synchronization
 
 ---
 
-# Current Issue
+# Current Architecture Decisions
 
-Project indexing is not shared correctly.
-
-Observed behavior:
-
-- `/index` reports successful indexing.
-- `/search` reports:
-  - Indexed files: 0
-- Search returns no results.
-- Explorer cannot always expand folders from search results because the shared index/search workflow is still being finalized.
-
-Currently investigating:
-
-- Shared `ProjectIndex` instance.
-- `projectStore.ts`.
-- Search route.
-- Index population.
-- Relative path consistency.
-
----
-
-# Important Decisions
-
-- Node.js backend
-- Express API
-- React + Tauri desktop application
+- npm Workspace monorepo
+- Shared package (`packages/shared`)
+- Shared domain models via `@personal-ai/shared`
 - Clean Architecture
-- Recursive FileNode tree
 - Singleton ProjectIndex
-- Multiple indexes:
-  - Path
-  - Name
-  - Extension
-- Relative paths normalized using `/`
+- Relative path normalization
 - Folder-first sorting
 - Centralized Explorer expansion state
+- Provider-based AI architecture planned for Phase 9
 
 ---
 
-# Known Future Work
+# Current Focus
 
-## Phase 7
+Phase 9 – LLM Integration Layer
 
-AI Context Builder
+Objectives:
 
-- Read source files
-- Chunk files
-- Extract metadata
-- Build dependency graph
-- Generate project context
-
-## Phase 8
-
-Embeddings
-
-- Vector database
-- Semantic search
-
-## Phase 9
-
-LLM Integration
-
-- AI chat
-- Code explanation
-- Code generation
-- Project-aware prompts
+- Design provider interface.
+- Build provider factory.
+- Integrate OpenAI.
+- Support Ollama.
+- Support LM Studio.
+- Support OpenRouter.
+- Build prompt builder.
+- Create chat orchestration service.
 
 ---
 
@@ -248,10 +202,11 @@ LLM Integration
 
 When continuing development:
 
-- Review the project architecture before making changes.
-- Preserve Clean Architecture.
-- Use the shared `ProjectIndex` instance.
-- Normalize all project relative paths using forward slashes (`/`).
-- Keep Explorer, Search, and File Viewer synchronized.
-- Complete the search pipeline before starting AI Context Builder.
-- Prefer incremental, well-tested changes.
+- Preserve the workspace architecture.
+- Never duplicate shared models between applications.
+- Import shared types only from `@personal-ai/shared`.
+- Use `import type` for interfaces and type aliases.
+- Keep backend services modular.
+- Maintain Clean Architecture.
+- Design the LLM layer using interchangeable providers.
+- Prepare the chat service for future streaming responses.

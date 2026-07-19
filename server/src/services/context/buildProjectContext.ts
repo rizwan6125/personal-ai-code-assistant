@@ -1,7 +1,8 @@
 import path from "path";
 
-import { ProjectIndex } from "../indexing";
 import type { AIContext } from "@personal-ai/shared";
+
+import type { FileIndex } from "../indexing";
 
 import { AI_CONTEXT_CONFIG } from "../../config/aiContext";
 
@@ -13,10 +14,10 @@ import { isSupportedFile } from "./isSupportedFile";
  */
 export async function buildProjectContext(
   projectPath: string,
-  projectIndex: ProjectIndex
+  fileIndex: FileIndex
 ): Promise<AIContext> {
   // Filter supported source files
-  const indexedFiles = projectIndex
+  const indexedFiles = fileIndex
     .getAll()
     .filter((file) => isSupportedFile(file.extension))
     .filter((file) => file.size <= AI_CONTEXT_CONFIG.MAX_FILE_SIZE);

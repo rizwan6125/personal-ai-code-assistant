@@ -1,12 +1,12 @@
 import type { SearchResult } from "@personal-ai/shared";
 
-import { ProjectIndex } from "../indexing";
+import type { FileIndex } from "../indexing";
 
 /**
  * Search files inside the project index.
  */
 export function searchFiles(
-  index: ProjectIndex,
+  index: FileIndex,
   query: string
 ): SearchResult[] {
   const normalizedQuery = query.trim().toLowerCase();

@@ -8,9 +8,9 @@
 
 As software projects grow, providing enough context to AI assistants becomes increasingly difficult. Copying files into ChatGPT is slow, error-prone, and loses the broader understanding of the project.
 
-**Personal AI Code Assistant** solves this by scanning, indexing, and understanding a local project before interacting with an AI model.
+**Personal AI Code Assistant** solves this by scanning, indexing, searching, understanding, and preparing AI-ready context from a local software project before interacting with a Large Language Model (LLM).
 
-Rather than being another code editor with AI, this project focuses on building a project-aware assistant that understands the structure and context of an entire codebase.
+Rather than being another code editor with AI, this project focuses on building a modular, extensible AI development environment capable of supporting multiple AI providers while maintaining complete awareness of the entire codebase.
 
 ---
 
@@ -24,21 +24,26 @@ Rather than being another code editor with AI, this project focuses on building 
 - 🔍 Project indexing
 - 🔎 Fast filename search
 - 📊 Project statistics
+- 🧠 AI Context Builder
+- ✂️ File chunking
+- 📦 Embedding abstraction
+- 🔎 Semantic search foundation
+- 📦 Shared workspace package
 - 🖥 Desktop application (Tauri)
 - ⚡ Express backend API
 - 🎯 Clean Architecture
 
 ## Planned Features
 
-- 🧠 AI Context Builder
-- 📦 Dependency Graph
-- 🧩 Tree-sitter Parsing
-- 🔍 Semantic Search
-- 🤖 Project-aware AI Chat
-- 💬 Conversation Memory
-- 📝 Code Explanation
-- 🛠 Code Generation
-- 📚 Session Continuation
+- 🤖 Multi-provider LLM integration
+- 💬 Repository-aware AI Chat
+- 🌊 Streaming AI responses
+- 🧩 Tree-sitter parsing
+- 📦 Dependency graph
+- 📝 Code explanation
+- 🛠 Code generation
+- 📚 Conversation memory
+- 🔄 Session continuation
 
 ---
 
@@ -52,6 +57,7 @@ The application should be able to:
 - Index project metadata
 - Search project files
 - Build AI-ready project context
+- Perform semantic code search
 - Answer questions about the project
 - Continue previous development sessions
 - Work completely on the local machine
@@ -91,12 +97,20 @@ The initial focus is on building a solid foundation.
 - Express
 - TypeScript
 
+## Workspace
+
+- npm Workspaces
+- Shared TypeScript package
+- tsup
+
 ## Future Technologies
 
 - Tree-sitter
 - SQLite
 - OpenAI API
 - Ollama
+- LM Studio
+- OpenRouter
 - Vector Database (if required)
 
 ---
@@ -112,14 +126,18 @@ The initial focus is on building a solid foundation.
                         ▼
                  Express Backend
                         │
-      ┌──────────┬──────────┬──────────┬──────────┐
-      ▼          ▼          ▼          ▼
-   Scanner    Indexer     Search   File Reader
-      │          │          │          │
-      └──────────┴──────────┴──────────┘
-                     │
-                     ▼
-              Local File System
+      ┌──────────┬────────────┬────────────────────┬────────────┐
+      ▼          ▼            ▼                    ▼
+   Scanner    Search    AI Context Builder    File Reader
+      │          │             │                   │
+      ▼          ▼             ▼                   ▼
+ Project Index        Chunk Generator      Local File System
+                           │
+                           ▼
+                  Embedding Provider
+                           │
+                           ▼
+                    Semantic Search
 ```
 
 ### Frontend Responsibilities
@@ -137,7 +155,9 @@ The initial focus is on building a solid foundation.
 - Project indexing
 - Search
 - File reading
-- AI services (future)
+- AI Context generation
+- Embedding services
+- Future LLM services
 
 Business logic remains entirely inside the backend.
 
@@ -158,6 +178,7 @@ personal-ai-code-assistant/
 │       │   │   ├── SearchBar/
 │       │   │   └── SearchResults/
 │       │   │
+│       │   ├── layouts/
 │       │   ├── services/
 │       │   ├── types/
 │       │   └── App.tsx
@@ -177,14 +198,37 @@ personal-ai-code-assistant/
 │       │   ├── scanner/
 │       │   ├── indexing/
 │       │   ├── search/
+│       │   ├── context/
+│       │   ├── embeddings/
 │       │   └── file/
 │       │
-│       ├── types/
 │       └── index.ts
 │
-├── docs/
 ├── packages/
+│   └── shared/
+│       ├── src/
+│       │   ├── index.ts
+│       │   └── types/
+│       │       ├── AIContext.ts
+│       │       ├── CodeChunk.ts
+│       │       ├── ContextFile.ts
+│       │       ├── Embedding.ts
+│       │       ├── EmbeddingChunk.ts
+│       │       ├── FileNode.ts
+│       │       ├── FileType.ts
+│       │       ├── IndexedFile.ts
+│       │       ├── ProjectStats.ts
+│       │       ├── SearchMatch.ts
+│       │       └── SearchResult.ts
+│       │
+│       ├── dist/
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── tsup.config.ts
+│
+├── docs/
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
@@ -216,7 +260,7 @@ docs/
 
 ## Current Phase
 
-**Phase 6 – Search Engine (Debugging & Completion)**
+**Phase 9 – LLM Integration Layer**
 
 ### Completed
 
@@ -235,15 +279,25 @@ docs/
 - ✅ File Reader API
 - ✅ Search API
 - ✅ Search UI
+- ✅ AI Context Builder
+- ✅ File chunking
+- ✅ Embedding abstraction
+- ✅ Dummy Embedding Provider
+- ✅ Vector Index
+- ✅ Semantic Search foundation
+- ✅ npm Workspace migration
+- ✅ Shared package architecture
+- ✅ Shared type library
+- ✅ Monorepo refactoring
 
 ### In Progress
 
-- 🟡 Shared ProjectIndex debugging
-- 🟡 Search synchronization
-- 🟡 Explorer auto-expansion improvements
+- 🟡 Provider-based LLM integration
+- 🟡 Prompt Builder
+- 🟡 Chat orchestration service
+- 🟡 AI provider abstraction
 
 ---
-
 # 🗺 Development Roadmap
 
 ## ✅ Phase 1
@@ -285,41 +339,71 @@ docs/
 
 ---
 
-## 🟡 Phase 6
+## ✅ Phase 6
 
-- Search
+Search Engine
+
+- Filename search
+- Partial filename search
 - Search UI
 - Explorer synchronization
+- Auto-expand selected file
+- Auto-scroll selected file
 
 ---
 
-## ⬜ Phase 7
+## ✅ Phase 7
 
 AI Context Builder
 
 - Read project files
 - Chunk source code
-- Dependency graph
+- Project context generation
 - Metadata extraction
+- AI context models
 
 ---
 
-## ⬜ Phase 8
+## ✅ Phase 8
 
-Embeddings
+Shared Workspace Architecture
 
-- Semantic search
-- Vector database
+- npm Workspaces
+- Shared type library
+- Shared package (`@personal-ai/shared`)
+- tsup build
+- Shared domain models
+- Type-safe imports
+- Monorepo architecture
 
 ---
 
-## ⬜ Phase 9
+## 🟡 Phase 9
 
 LLM Integration
 
-- Project-aware AI chat
+- Provider interface
+- Provider factory
+- OpenAI provider
+- Ollama provider
+- LM Studio provider
+- OpenRouter provider
+- Prompt Builder
+- Chat orchestration
+- Streaming foundation
+
+---
+
+## ⬜ Phase 10
+
+AI Assistant
+
+- Repository-aware AI Chat
 - Code explanation
 - Code generation
+- Refactoring suggestions
+- Documentation generation
+- Conversation memory
 
 ---
 
@@ -397,6 +481,58 @@ Request
 
 ---
 
+# 🔮 Upcoming APIs
+
+The following APIs are planned during Phase 9 and Phase 10.
+
+## AI Chat
+
+```
+POST /chat
+```
+
+Example Request
+
+```json
+{
+  "question": "Where is authentication implemented?"
+}
+```
+
+---
+
+## Generate AI Context
+
+```
+POST /context
+```
+
+Example Request
+
+```json
+{
+  "projectPath": "D:\\Projects\\Todo-App"
+}
+```
+
+---
+
+## Semantic Search
+
+```
+POST /semantic-search
+```
+
+Example Request
+
+```json
+{
+  "query": "How is authentication implemented?"
+}
+```
+
+---
+
 # 🧹 Coding Principles
 
 This project follows:
@@ -407,11 +543,14 @@ This project follows:
 - Modular Services
 - Reusable Components
 - Strong TypeScript typing
+- Shared Workspace Architecture
 - Incremental development
 
 The backend contains business logic.
 
 The frontend remains focused on presentation.
+
+Shared domain models are maintained inside the `packages/shared` workspace and reused by both the backend and desktop application.
 
 ---
 
@@ -429,9 +568,17 @@ This project is also a learning journey covering:
 - Project indexing
 - Search architecture
 - AI Context Engineering
-- Tree-sitter
-- SQLite
+- npm Workspaces
+- Shared Package Architecture
+- tsup
+- Embedding Pipelines
+- Semantic Search
+- Vector Indexes
+- Retrieval-Augmented Generation (RAG)
 - Prompt Engineering
+- LLM Provider Architecture
+- OpenAI Integration
+- Ollama
 - Local AI applications
 
 ---
@@ -446,26 +593,37 @@ Each feature follows the same workflow:
 4. Implement incrementally
 5. Test thoroughly
 6. Review the implementation
-7. Update documentation
+7. Refactor where necessary
+8. Update documentation
+9. Commit the completed milestone
 
 ---
 
 # 🚀 Future Vision
 
-The long-term vision is to build a local AI development assistant capable of:
+The long-term vision is to build a modular, repository-aware AI development assistant capable of:
 
-- Understanding entire repositories
+- Understanding entire software projects
 - Maintaining project memory
 - Building AI-ready context automatically
+- Performing semantic code search
+- Supporting multiple AI providers
+- Running entirely on the local machine
+- Explaining project architecture
+- Generating new code
+- Suggesting refactoring opportunities
+- Creating documentation
 - Continuing previous development sessions
-- Providing intelligent, project-aware assistance
+- Assisting developers throughout the entire software development lifecycle
+
+Rather than becoming another AI code editor, the goal is to build a reusable AI platform capable of understanding any software project through a clean, extensible architecture.
 
 ---
 
 # 📌 Current Version
 
 ```
-v0.3.0-alpha
+v0.4.0-alpha
 ```
 
 ---
@@ -482,4 +640,4 @@ Future versions may be released as open source.
 
 **Jack**
 
-Building a Personal AI Code Assistant to understand software projects, automate project context generation, and create a powerful local AI development environment.
+Building a modular Personal AI Code Assistant that understands complete software projects through scanning, indexing, semantic search, AI context generation, and future multi-provider LLM integration.

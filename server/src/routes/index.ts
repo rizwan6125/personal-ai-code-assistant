@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { scanDirectory } from "../services/scanner";
-import { indexProject } from "../services/indexing";
+import { buildFileIndex } from "../services/indexing";
 
 const router = Router();
 
@@ -16,7 +16,7 @@ router.post("/", async (req, res) => {
     }
 
     const tree = await scanDirectory(path);
-    const index = await indexProject(tree);
+    const index = await buildFileIndex(tree);
 
     return res.json({
       message: "Project indexed successfully.",

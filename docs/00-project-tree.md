@@ -28,22 +28,21 @@ personal-ai-code-assistant/
 │       │   │       ├── SearchResults.tsx
 │       │   │       └── SearchResults.css
 │       │   │
-│       │   ├── services/
-│       │   │   ├── api.ts
-│       │   │   ├── scan.ts
-│       │   │   ├── file.ts
-│       │   │   ├── index.ts
-│       │   │   └── search.ts
+│       │   ├── layouts/
+│       │   │   └── IDELayout.tsx
 │       │   │
-│       │   ├── types/
-│       │   │   ├── FileNode.ts
-│       │   │   ├── FileType.ts
-│       │   │   └── SearchResult.ts
+│       │   ├── services/
+│       │   │   └── api.ts
 │       │   │
 │       │   ├── App.tsx
 │       │   └── main.tsx
 │       │
 │       └── src-tauri/
+│           ├── capabilities/
+│           ├── icons/
+│           ├── Cargo.toml
+│           ├── tauri.conf.json
+│           └── build.rs
 │
 ├── server/
 │   ├── src/
@@ -52,7 +51,8 @@ personal-ai-code-assistant/
 │   │   │   ├── scan.ts
 │   │   │   ├── file.ts
 │   │   │   ├── index.ts
-│   │   │   └── search.ts
+│   │   │   ├── search.ts
+│   │   │   └── chat.ts                (Upcoming)
 │   │   │
 │   │   ├── services/
 │   │   │   ├── scanner/
@@ -68,25 +68,62 @@ personal-ai-code-assistant/
 │   │   │   │   ├── searchFiles.ts
 │   │   │   │   └── index.ts
 │   │   │   │
-│   │   │   └── indexing/
-│   │   │       ├── IndexedFile.ts
-│   │   │       ├── ProjectIndex.ts
-│   │   │       ├── projectStore.ts
-│   │   │       ├── indexProject.ts
-│   │   │       ├── generateProjectStats.ts
-│   │   │       └── index.ts
-│   │   │
-│   │   ├── types/
-│   │   │   ├── FileNode.ts
-│   │   │   ├── FileType.ts
-│   │   │   ├── IndexedFile.ts
-│   │   │   └── SearchResult.ts
+│   │   │   ├── indexing/
+│   │   │   │   ├── ProjectIndex.ts
+│   │   │   │   ├── projectStore.ts
+│   │   │   │   ├── indexProject.ts
+│   │   │   │   ├── generateProjectStats.ts
+│   │   │   │   └── index.ts
+│   │   │   │
+│   │   │   ├── context/
+│   │   │   │   ├── buildAIContext.ts
+│   │   │   │   ├── chunkText.ts
+│   │   │   │   ├── createChunks.ts
+│   │   │   │   ├── createContextFile.ts
+│   │   │   │   └── index.ts
+│   │   │   │
+│   │   │   ├── embeddings/
+│   │   │   │   ├── EmbeddingProvider.ts
+│   │   │   │   ├── DummyEmbeddingProvider.ts
+│   │   │   │   ├── VectorIndex.ts
+│   │   │   │   └── index.ts
+│   │   │   │
+│   │   │   └── llm/                   (Phase 9)
+│   │   │       ├── providers/
+│   │   │       ├── factory/
+│   │   │       ├── prompt/
+│   │   │       └── chat/
 │   │   │
 │   │   └── index.ts
 │   │
 │   └── package.json
 │
 ├── packages/
+│   └── shared/
+│       ├── src/
+│       │   ├── index.ts
+│       │   │
+│       │   └── types/
+│       │       ├── AIContext.ts
+│       │       ├── CodeChunk.ts
+│       │       ├── ContextFile.ts
+│       │       ├── Embedding.ts
+│       │       ├── EmbeddingChunk.ts
+│       │       ├── FileNode.ts
+│       │       ├── FileType.ts
+│       │       ├── IndexedFile.ts
+│       │       ├── ProjectStats.ts
+│       │       ├── SearchMatch.ts
+│       │       └── SearchResult.ts
+│       │
+│       ├── dist/
+│       │   ├── index.js
+│       │   ├── index.d.ts
+│       │   └── index.js.map
+│       │
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── tsup.config.ts
 │
 ├── docs/
 │   ├── 00-project-tree.md
@@ -100,5 +137,7 @@ personal-ai-code-assistant/
 │   └── 08-ai-context.md
 │
 ├── package.json
+├── package-lock.json
+├── tsconfig.json
 └── README.md
 ```

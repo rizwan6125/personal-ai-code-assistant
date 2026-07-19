@@ -1,6 +1,6 @@
 import type { IndexedFile } from "@personal-ai/shared";
 
-export class ProjectIndex {
+export class FileIndex {
   /**
    * Primary index
    * Key: Absolute file path

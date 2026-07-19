@@ -1,12 +1,18 @@
 import { Router } from "express";
 
 import { searchFiles } from "../services/search";
-import { projectIndex } from "../services/indexing";
+import {
+  buildFileIndex,
+  projectStore,
+} from "../services/indexing";
 
 const router = Router();
 
 router.post("/", (req, res) => {
-    console.log("Indexed files:", projectIndex.size());
+  const index = projectStore.get();
+
+  console.log("Indexed files:", index.size());
+
   const { query } = req.body;
 
   if (!query) {
@@ -15,7 +21,7 @@ router.post("/", (req, res) => {
     });
   }
 
-  const results = searchFiles(projectIndex, query);
+  const results = searchFiles(index, query);
 
   return res.json(results);
 });

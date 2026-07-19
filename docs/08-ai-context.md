@@ -8,11 +8,11 @@ Personal AI Code Assistant
 
 # Project Goal
 
-Build a desktop AI-powered code assistant that understands an entire software project and provides project-aware development assistance.
+Build a modular desktop AI-powered code assistant capable of understanding an entire software project before interacting with a Large Language Model (LLM).
 
-Unlike ChatGPT or Copilot, the assistant should maintain project context by scanning, indexing, searching, and understanding the complete codebase before interacting with an LLM.
+The assistant should scan, index, search, analyze, and generate repository-aware context so that AI responses are based on the complete project rather than isolated files.
 
-This is **not** intended to clone Cursor or GitHub Copilot. The focus is on creating a modular, extensible AI development environment.
+The architecture is intentionally modular to support multiple AI providers (OpenAI, Ollama, LM Studio, OpenRouter, etc.) without changing the rest of the application.
 
 ---
 
@@ -20,7 +20,7 @@ This is **not** intended to clone Cursor or GitHub Copilot. The focus is on crea
 
 Current Phase
 
-**Phase 6 – Search Engine (Debugging & Completion)**
+**Phase 9 – LLM Integration Layer**
 
 Overall Progress
 
@@ -29,10 +29,11 @@ Overall Progress
 - ✅ Phase 3 – Recursive Scanner
 - ✅ Phase 4 – Explorer & File Viewer
 - ✅ Phase 5 – Project Indexing
-- 🟡 Phase 6 – Search Engine (Debugging)
-- ⬜ Phase 7 – AI Context Builder
-- ⬜ Phase 8 – Embeddings
-- ⬜ Phase 9 – LLM Integration
+- ✅ Phase 6 – Search Engine
+- ✅ Phase 7 – AI Context Builder
+- ✅ Phase 8 – Shared Workspace Architecture
+- 🟡 Phase 9 – LLM Integration
+- ⬜ Phase 10 – AI Assistant Interface
 
 ---
 
@@ -54,19 +55,25 @@ Overall Progress
 - Express
 - TypeScript
 
+## Workspace
+
+- npm Workspaces
+- Shared TypeScript package (`packages/shared`)
+- tsup
+
 ## Planned
 
-- Tree-sitter
-- SQLite
-- Embedding Model
-- OpenAI API / Ollama
-- Vector Search
+- OpenAI
+- Ollama
+- LM Studio
+- OpenRouter
+- Streaming responses
 
 ---
 
 # Current Architecture
 
-```
+```text
 React + Tauri Desktop
           │
           ▼
@@ -75,34 +82,45 @@ React + Tauri Desktop
           ▼
    Express Backend
           │
- ┌────────┼────────┬───────────┬──────────┐
- ▼        ▼        ▼           ▼
-Scanner  Indexer  Search   File Reader
- │         │        │           │
- └─────────┴────────┴───────────┘
-                │
-                ▼
-        Local File System
+ ┌────────┼────────────┬───────────────┬──────────────┐
+ ▼        ▼            ▼               ▼
+Scanner  Search   AI Context Builder  File Reader
+ │        │            │               │
+ ▼        ▼            ▼               ▼
+Project  Index    Chunk Generator   Local Files
+ │                     │
+ ▼                     ▼
+Semantic Search   Embedding Provider
 ```
 
-### Backend Responsibilities
+---
 
-- Scan project directories
-- Read file contents
-- Build project index
-- Search indexed files
-- Generate project statistics
-- Future AI services
+# Workspace Architecture
 
-### Frontend Responsibilities
+```text
+personal-ai-code-assistant/
+│
+├── apps/
+│   └── desktop/
+│
+├── server/
+│
+├── packages/
+│   └── shared/
+│       ├── src/
+│       ├── dist/
+│       └── package.json
+│
+└── docs/
+```
 
-- Explorer
-- File Viewer
-- Search UI
-- IDE Layout
-- User interactions
+Shared models are imported exclusively from:
 
-Business logic remains exclusively inside the backend.
+```ts
+@personal-ai/shared
+```
+
+No duplicate type definitions exist in the server or desktop applications.
 
 ---
 
@@ -116,25 +134,6 @@ Completed
 - Ignore rules
 - Folder-first sorting
 - Cross-platform relative paths
-- Returns FileNode tree
-
-Ignored folders
-
-- node_modules
-- .git
-- dist
-- build
-- .next
-- coverage
-
----
-
-## File Reader
-
-Completed
-
-- Read file contents
-- Open selected files
 
 ---
 
@@ -142,32 +141,36 @@ Completed
 
 Completed
 
-Multiple indexes
-
-- Absolute path
-- File name
-- File extension
-
-Capabilities
-
-- Fast lookup
+- Absolute path index
+- File name index
+- Extension index
 - Project statistics
-- Shared project store
 
 ---
 
-## Search
+## Search Engine
 
 Completed
 
 - Filename search
 - Partial filename search
 - Search API
+- Explorer synchronization
 
-Currently debugging
+---
 
-- Shared ProjectIndex instance
-- Search synchronization
+## AI Context Builder
+
+Completed
+
+- File reading
+- File chunking
+- Project context generation
+- Metadata extraction
+- Embedding abstraction
+- Dummy embedding provider
+- Vector index
+- Semantic search foundation
 
 ---
 
@@ -177,62 +180,42 @@ Completed
 
 - IDE Layout
 - Recursive Explorer
-- ExplorerNode
-- Folder expand/collapse
-- File selection
-- Selected file highlighting
 - File Viewer
 - Search Bar
 - Search Results
-- Search → File Viewer integration
+- Search → Explorer integration
+- Auto-expand selected path
 - Auto-scroll selected file
-- Auto-expand parent folders
 
 ---
 
-# Current Data Models
+# Shared Data Models
 
-## FileType
+Located in:
 
-```ts
-FILE
-DIRECTORY
+```text
+packages/shared
 ```
 
-## FileNode
+Includes:
 
-```ts
-name
-path
-relativePath
-type
-children?
-```
-
-## IndexedFile
-
-```ts
-name
-path
-relativePath
-extension
-size
-lastModified
-```
-
-## SearchResult
-
-```ts
-name
-path
-relativePath
-```
+- FileNode
+- FileType
+- IndexedFile
+- ProjectStats
+- SearchResult
+- SearchMatch
+- AIContext
+- ContextFile
+- CodeChunk
+- Embedding
+- EmbeddingChunk
 
 ---
 
 # API Endpoints
 
-```
+```text
 GET  /health
 POST /scan
 POST /index
@@ -242,152 +225,59 @@ POST /file
 
 ---
 
-# Folder Structure
-
-```
-apps/
-└── desktop/
-    ├── components/
-    │   ├── Explorer/
-    │   ├── FileViewer/
-    │   ├── IDELayout/
-    │   ├── SearchBar/
-    │   └── SearchResults/
-    │
-    ├── services/
-    └── types/
-
-server/
-└── src/
-    ├── routes/
-    │   ├── health.ts
-    │   ├── scan.ts
-    │   ├── index.ts
-    │   ├── search.ts
-    │   └── file.ts
-    │
-    ├── services/
-    │   ├── scanner/
-    │   ├── indexing/
-    │   ├── search/
-    │   └── file/
-    │
-    └── types/
-
-docs/
-packages/
-```
-
----
-
 # Coding Standards
 
-Always follow
+Always follow:
 
 - Clean Architecture
-- Single Responsibility Principle
+- SOLID principles
 - Separation of Concerns
-- Modular Services
-- Reusable Components
+- Modular services
+- Shared domain models
 - Strong TypeScript typing
-- Small incremental changes
-
-Avoid unnecessary complexity.
-
-Version 1 should prioritize maintainability over optimization.
+- Incremental development
 
 ---
 
-# Development Style
+# Current Focus
+
+Phase 9 – LLM Integration Layer
+
+Objectives
+
+- Create provider interface.
+- Build provider factory.
+- Support multiple AI providers.
+- Build prompt builder.
+- Implement chat orchestration.
+- Prepare streaming responses.
+
+---
+
+# Development Guidelines
 
 When continuing development
 
-1. Review existing implementation.
-2. Preserve current architecture.
-3. Explain architectural decisions.
-4. Implement one feature at a time.
-5. Verify before proceeding.
-6. Prefer reusable abstractions.
-7. Keep frontend focused on UI.
-8. Keep backend responsible for business logic.
+1. Preserve the workspace architecture.
+2. Never duplicate shared models.
+3. Import shared types only from `@personal-ai/shared`.
+4. Use `import type` where appropriate.
+5. Keep frontend responsible only for UI.
+6. Keep backend responsible for business logic.
+7. Design all AI providers behind a common interface.
+8. Keep changes incremental and well-tested.
 
 ---
 
-# Current Investigation
+# Long-Term Vision
 
-Current issue
+The application will evolve into a repository-aware AI development environment capable of:
 
-Project indexing is not shared correctly.
-
-Observed behavior
-
-- `/index` completes successfully.
-- `/search` reports `Indexed files: 0`.
-- Search returns no results.
-- Explorer auto-expansion from search is affected.
-
-Currently verifying
-
-- Shared ProjectIndex singleton
-- projectStore.ts
-- Index population
-- Search route
-- Relative path consistency
-
----
-
-# Next Milestone
-
-Complete Phase 6
-
-- Fix shared ProjectIndex.
-- Complete search workflow.
-- Synchronize Explorer and Search.
-- Ensure auto-expand works for search results.
-
----
-
-# Future Roadmap
-
-## Phase 7
-
-AI Context Builder
-
-- Read project files
-- Chunk source code
-- Extract metadata
-- Dependency graph
-- Project summary
-
-## Phase 8
-
-Embeddings
-
-- Vector database
-- Semantic search
-- Similar file retrieval
-
-## Phase 9
-
-LLM Integration
-
-- Project-aware AI chat
-- Code explanation
-- Refactoring assistance
-- Code generation
-- Project memory
-
----
-
-# Resume Instructions
-
-When continuing development
-
-- Review the existing architecture first.
-- Continue from the current phase.
-- Do not redesign completed features.
-- Keep changes incremental.
-- Preserve Clean Architecture.
-- Ensure Explorer, Search, and File Viewer remain synchronized.
-- Normalize project paths consistently.
-- Verify implementations before moving to the next milestone.
+- Understanding entire software projects.
+- Answering repository-aware questions.
+- Explaining code.
+- Generating new code.
+- Suggesting refactors.
+- Generating documentation.
+- Supporting multiple AI providers.
+- Running with either local or cloud-hosted models.

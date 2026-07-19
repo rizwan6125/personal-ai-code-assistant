@@ -1,9 +1,9 @@
 import type { ProjectStats } from "@personal-ai/shared";
 
-import { ProjectIndex } from "./ProjectIndex";
+import { FileIndex } from "./FileIndex";
 
 export function generateProjectStats(
-  index: ProjectIndex
+  index: FileIndex
 ): ProjectStats {
   const extensions: Record<string, number> = {};
 

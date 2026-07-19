@@ -3,8 +3,8 @@ import { Router } from "express";
 import { scanDirectory } from "../services/scanner";
 
 import {
-  indexProject,
-  projectIndex,
+  buildFileIndex,
+  projectStore,
 } from "../services/indexing";
 
 import { buildProjectContext } from "../services/context";
@@ -38,12 +38,15 @@ router.post("/index", async (req, res) => {
     const tree = await scanDirectory(path);
 
     // Build keyword index
-    await indexProject(tree);
+    await buildFileIndex(tree);
+
+    // Get the shared project index
+    const index = projectStore.get();
 
     // Build AI context
     const context = await buildProjectContext(
       path,
-      projectIndex
+      index
     );
 
     // Generate embeddings

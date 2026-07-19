@@ -1,5 +1,5 @@
-import type { SearchResult } from "../types/SearchResult";
-import type { SearchMatch } from "../types/SearchMatch";
+import type { SearchResult } from "@personal-ai/shared";
+import type { SearchMatch } from "@personal-ai/shared";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
