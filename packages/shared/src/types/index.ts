@@ -18,3 +18,5 @@ export * from "./ProviderConfig";
 export * from "./SearchMatch";
 export * from "./SearchResult";
 export * from "./StreamChunk";
+export * from "./AnalyzerKeyword";
+export * from "./AnalyzerResult";
