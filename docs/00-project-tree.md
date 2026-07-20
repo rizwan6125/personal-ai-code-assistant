@@ -7,36 +7,49 @@ personal-ai-code-assistant/
 │   └── desktop/
 │       ├── src/
 │       │   ├── components/
-│       │   │   ├── Explorer/
-│       │   │   │   ├── Explorer.tsx
-│       │   │   │   ├── ExplorerNode.tsx
-│       │   │   │   └── Explorer.css
-│       │   │   │
-│       │   │   ├── FileViewer/
-│       │   │   │   ├── FileViewer.tsx
-│       │   │   │   └── FileViewer.css
-│       │   │   │
-│       │   │   ├── IDELayout/
-│       │   │   │   ├── IDELayout.tsx
-│       │   │   │   └── IDELayout.css
-│       │   │   │
-│       │   │   ├── SearchBar/
-│       │   │   │   ├── SearchBar.tsx
-│       │   │   │   └── SearchBar.css
-│       │   │   │
-│       │   │   └── SearchResults/
-│       │   │       ├── SearchResults.tsx
-│       │   │       └── SearchResults.css
 │       │   │
-│       │   ├── layouts/
-│       │   │   └── IDELayout.tsx
+│       │   ├── Explorer/
+│       │   │   ├── Explorer.tsx
+│       │   │   ├── ExplorerNode.tsx
+│       │   │   └── Explorer.css
 │       │   │
-│       │   ├── services/
-│       │   │   └── api.ts
+│       │   ├── FileViewer/
+│       │   │   ├── FileViewer.tsx
+│       │   │   └── FileViewer.css
 │       │   │
-│       │   ├── App.tsx
-│       │   └── main.tsx
+│       │   ├── IDELayout/
+│       │   │   ├── IDELayout.tsx
+│       │   │   └── IDELayout.css
+│       │   │
+│       │   ├── SearchBar/
+│       │   │   ├── SearchBar.tsx
+│       │   │   └── SearchBar.css
+│       │   │
+│       │   ├── SearchResults/
+│       │   │   ├── SearchResults.tsx
+│       │   │   └── SearchResults.css
+│       │   │
+│       │   └── Chat/                     (Phase 10)
+│       │       ├── Chat.tsx
+│       │       ├── ChatMessage.tsx
+│       │       └── Chat.css
 │       │
+│       ├── layouts/
+│       │   └── IDELayout.tsx
+│       │
+│       ├── services/
+│       │   ├── api.ts
+│       │   └── chat.ts                  (Phase 10)
+│       │
+│       ├── hooks/
+│       │
+│       ├── contexts/
+│       │
+│       ├── types/
+│       │
+│       ├── App.tsx
+│       └── main.tsx
+│
 │       └── src-tauri/
 │           ├── capabilities/
 │           ├── icons/
@@ -46,53 +59,69 @@ personal-ai-code-assistant/
 │
 ├── server/
 │   ├── src/
-│   │   ├── routes/
-│   │   │   ├── health.ts
-│   │   │   ├── scan.ts
-│   │   │   ├── file.ts
-│   │   │   ├── index.ts
-│   │   │   ├── search.ts
-│   │   │   └── chat.ts                (Upcoming)
+│   │
+│   ├── routes/
+│   │   ├── health.ts
+│   │   ├── scan.ts
+│   │   ├── file.ts
+│   │   ├── index.ts
+│   │   ├── search.ts
+│   │   ├── retrieval.ts
+│   │   └── chat.ts                    (Phase 10)
+│   │
+│   ├── services/
+│   │
+│   │   ├── scanner/
+│   │   │   ├── ignore.ts
+│   │   │   ├── scanner.ts
+│   │   │   └── index.ts
 │   │   │
-│   │   ├── services/
-│   │   │   ├── scanner/
-│   │   │   │   ├── ignore.ts
-│   │   │   │   ├── scanner.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   ├── file/
-│   │   │   │   ├── readFile.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   ├── search/
-│   │   │   │   ├── searchFiles.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   ├── indexing/
-│   │   │   │   ├── ProjectIndex.ts
-│   │   │   │   ├── projectStore.ts
-│   │   │   │   ├── indexProject.ts
-│   │   │   │   ├── generateProjectStats.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   ├── context/
-│   │   │   │   ├── buildAIContext.ts
-│   │   │   │   ├── chunkText.ts
-│   │   │   │   ├── createChunks.ts
-│   │   │   │   ├── createContextFile.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   ├── embeddings/
-│   │   │   │   ├── EmbeddingProvider.ts
-│   │   │   │   ├── DummyEmbeddingProvider.ts
-│   │   │   │   ├── VectorIndex.ts
-│   │   │   │   └── index.ts
-│   │   │   │
-│   │   │   └── llm/                   (Phase 9)
-│   │   │       ├── providers/
-│   │   │       ├── factory/
-│   │   │       ├── prompt/
-│   │   │       └── chat/
+│   │   ├── file/
+│   │   │   ├── readFile.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── search/
+│   │   │   ├── searchFiles.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── indexing/
+│   │   │   ├── FileIndex.ts
+│   │   │   ├── ProjectIndexStore.ts
+│   │   │   ├── buildFileIndex.ts
+│   │   │   ├── statistics.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── retrieval/
+│   │   │   ├── QueryAnalyzer.ts
+│   │   │   ├── ProjectVocabulary.ts
+│   │   │   ├── Retriever.ts
+│   │   │   ├── KeywordRetriever.ts
+│   │   │   ├── ContextBuilder.ts
+│   │   │   ├── RetrievalService.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── context/
+│   │   │   ├── buildAIContext.ts
+│   │   │   ├── chunkText.ts
+│   │   │   ├── createChunks.ts
+│   │   │   ├── createContextFile.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── embeddings/
+│   │   │   ├── EmbeddingProvider.ts
+│   │   │   ├── DummyEmbeddingProvider.ts
+│   │   │   ├── VectorIndex.ts
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── llm/                        (Phase 10)
+│   │   │   ├── providers/
+│   │   │   ├── factory/
+│   │   │   ├── prompt/
+│   │   │   └── index.ts
+│   │   │
+│   │   ├── chat/                       (Phase 10)
+│   │   │   ├── ChatService.ts
+│   │   │   └── index.ts
 │   │   │
 │   │   └── index.ts
 │   │
@@ -101,25 +130,25 @@ personal-ai-code-assistant/
 ├── packages/
 │   └── shared/
 │       ├── src/
-│       │   ├── index.ts
-│       │   │
-│       │   └── types/
-│       │       ├── AIContext.ts
-│       │       ├── CodeChunk.ts
-│       │       ├── ContextFile.ts
-│       │       ├── Embedding.ts
-│       │       ├── EmbeddingChunk.ts
-│       │       ├── FileNode.ts
-│       │       ├── FileType.ts
-│       │       ├── IndexedFile.ts
-│       │       ├── ProjectStats.ts
-│       │       ├── SearchMatch.ts
-│       │       └── SearchResult.ts
+│       │
+│       ├── index.ts
+│       │
+│       ├── types/
+│       │   ├── FileNode.ts
+│       │   ├── FileType.ts
+│       │   ├── IndexedFile.ts
+│       │   ├── ProjectStats.ts
+│       │   ├── SearchResult.ts
+│       │   ├── SearchMatch.ts
+│       │   ├── AIContext.ts
+│       │   ├── ContextFile.ts
+│       │   ├── CodeChunk.ts
+│       │   ├── Embedding.ts
+│       │   ├── EmbeddingChunk.ts
+│       │   ├── RetrievalResult.ts
+│       │   └── RetrievalStatistics.ts
 │       │
 │       ├── dist/
-│       │   ├── index.js
-│       │   ├── index.d.ts
-│       │   └── index.js.map
 │       │
 │       ├── package.json
 │       ├── tsconfig.json

@@ -1,6 +1,7 @@
 import type {
   ChatRequest,
   ChatResponse,
+  LLMProviderType,
   ProviderCapabilities,
   ProviderConfig,
   StreamChunk,
@@ -8,9 +9,9 @@ import type {
 
 export interface LLMProvider {
   /**
-   * Unique provider name.
+   * Unique provider identifier.
    */
-  readonly name: string;
+  readonly name: LLMProviderType;
 
   /**
    * Provider configuration.
@@ -18,7 +19,7 @@ export interface LLMProvider {
   readonly config: ProviderConfig;
 
   /**
-   * Supported provider features.
+   * Supported provider capabilities.
    */
   readonly capabilities: ProviderCapabilities;
 

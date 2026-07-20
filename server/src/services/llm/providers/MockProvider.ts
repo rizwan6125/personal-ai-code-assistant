@@ -8,7 +8,7 @@ import type {
 import type { LLMProvider } from "./LLMProvider";
 
 export class MockProvider implements LLMProvider {
-  public readonly name = "Mock Provider";
+  public readonly name = "mock";
 
   public readonly config: ProviderConfig = {
     provider: "mock",

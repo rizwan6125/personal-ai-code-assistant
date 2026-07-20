@@ -4,11 +4,18 @@ import type { LLMProvider } from "../providers";
 import {
   MockProvider,
   OpenAIProvider,
+  OllamaProvider,
 } from "../providers";
 
-export class LLMFactory {
+import { ProviderRegistry } from "../registry";
+
+/**
+ * Factory responsible for creating and caching
+ * LLM provider instances.
+ */
+export class LLMProviderFactory {
   /**
-   * Cache provider instances.
+   * Cached provider instances.
    */
   private static readonly providers = new Map<
     LLMProviderType,
@@ -16,8 +23,8 @@ export class LLMFactory {
   >();
 
   /**
-   * Returns a provider instance.
-   * Creates it only once.
+   * Returns a cached provider instance.
+   * Creates it if it doesn't already exist.
    */
   static create(provider: LLMProviderType): LLMProvider {
     const cached = this.providers.get(provider);
@@ -44,19 +51,29 @@ export class LLMFactory {
         return new MockProvider();
 
       case "openai":
-    return new OpenAIProvider();
+        return new OpenAIProvider(
+          ProviderRegistry.get(provider)
+        );
 
       case "ollama":
-        throw new Error("Ollama provider is not implemented yet.");
+    return new OllamaProvider(
+      ProviderRegistry.get(provider)
+    );
 
       case "lmstudio":
-        throw new Error("LM Studio provider is not implemented yet.");
+        throw new Error(
+          "LM Studio provider is not implemented yet."
+        );
 
       case "openrouter":
-        throw new Error("OpenRouter provider is not implemented yet.");
+        throw new Error(
+          "OpenRouter provider is not implemented yet."
+        );
 
       default:
-        throw new Error(`Unsupported provider: ${provider}`);
+        throw new Error(
+          `Unsupported provider: ${provider}`
+        );
     }
   }
 }

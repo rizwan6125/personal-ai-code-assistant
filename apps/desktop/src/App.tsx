@@ -13,8 +13,8 @@ import {
   searchFiles,
 } from "./services/api";
 
-import type { FileNode } from "./types/FileNode";
-import type { SearchResult } from "./types/SearchResult";
+import { FileType } from "@personal-ai/shared";
+import type { FileNode, SearchResult } from "@personal-ai/shared";
 
 import "./App.css";
 
@@ -100,7 +100,7 @@ setTree(tree);
         name: result.name,
         path: result.path,
         relativePath: result.relativePath,
-        type: "file",
+        type: FileType.FILE,
       };
 
       setSelectedFile(node);

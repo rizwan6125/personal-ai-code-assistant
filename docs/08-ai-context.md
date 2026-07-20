@@ -8,11 +8,11 @@ Personal AI Code Assistant
 
 # Project Goal
 
-Build a modular desktop AI-powered code assistant capable of understanding an entire software project before interacting with a Large Language Model (LLM).
+Build a modular, repository-aware desktop AI-powered code assistant capable of understanding an entire software project before interacting with a Large Language Model (LLM).
 
-The assistant should scan, index, search, analyze, and generate repository-aware context so that AI responses are based on the complete project rather than isolated files.
+The application scans, indexes, searches, analyzes, retrieves, and generates repository-aware context so that AI responses are based on the complete project rather than isolated files.
 
-The architecture is intentionally modular to support multiple AI providers (OpenAI, Ollama, LM Studio, OpenRouter, etc.) without changing the rest of the application.
+The architecture is intentionally modular, allowing multiple AI providers (OpenAI, Ollama, LM Studio, OpenRouter, Claude, Gemini, etc.) to be integrated without modifying the rest of the application.
 
 ---
 
@@ -20,7 +20,7 @@ The architecture is intentionally modular to support multiple AI providers (Open
 
 Current Phase
 
-**Phase 9 – LLM Integration Layer**
+**Phase 10 – AI Chat & LLM Integration**
 
 Overall Progress
 
@@ -28,12 +28,16 @@ Overall Progress
 - ✅ Phase 2 – Backend Foundation
 - ✅ Phase 3 – Recursive Scanner
 - ✅ Phase 4 – Explorer & File Viewer
-- ✅ Phase 5 – Project Indexing
+- ✅ Phase 5 – File Indexing
 - ✅ Phase 6 – Search Engine
 - ✅ Phase 7 – AI Context Builder
 - ✅ Phase 8 – Shared Workspace Architecture
-- 🟡 Phase 9 – LLM Integration
-- ⬜ Phase 10 – AI Assistant Interface
+- ✅ Phase 9 – Intelligent Retrieval & AI Foundation
+- 🟡 Phase 10 – AI Chat & LLM Integration
+- ⬜ Phase 11 – Semantic Intelligence
+- ⬜ Phase 12 – AI Agent Features
+- ⬜ Phase 13 – Desktop Experience
+- ⬜ Phase 14 – Production Ready
 
 ---
 
@@ -61,13 +65,31 @@ Overall Progress
 - Shared TypeScript package (`packages/shared`)
 - tsup
 
-## Planned
+## Current AI Foundation
+
+- Retrieval-Augmented Generation (RAG)
+- Query Analyzer
+- Context Builder
+- Repository-aware Retrieval
+- Embedding abstraction
+- Prompt engineering foundation
+
+## Planned AI Providers
+
+Cloud
 
 - OpenAI
+- OpenRouter
+- Claude
+- Gemini
+
+Local
+
 - Ollama
 - LM Studio
-- OpenRouter
-- Streaming responses
+- DeepSeek Coder
+- Qwen Coder
+- Llama
 
 ---
 
@@ -82,15 +104,63 @@ React + Tauri Desktop
           ▼
    Express Backend
           │
- ┌────────┼────────────┬───────────────┬──────────────┐
- ▼        ▼            ▼               ▼
-Scanner  Search   AI Context Builder  File Reader
- │        │            │               │
- ▼        ▼            ▼               ▼
-Project  Index    Chunk Generator   Local Files
- │                     │
- ▼                     ▼
-Semantic Search   Embedding Provider
+ ┌────────┬──────────────┬──────────────┬──────────────┐
+ ▼        ▼              ▼              ▼
+Scanner  Search     Retrieval      Chat Service
+ │        │              │              │
+ ▼        ▼              ▼              ▼
+FileIndex        Context Builder  Prompt Builder
+ │                               │
+ ▼                               ▼
+Project Store               LLM Provider
+ │                               │
+ └───────────────┬───────────────┘
+                 ▼
+          Local / Cloud AI
+```
+
+---
+
+# Retrieval Pipeline
+
+```text
+Developer Question
+
+↓
+
+Query Analyzer
+
+↓
+
+Keyword Extraction
+
+↓
+
+Keyword Retriever
+
+↓
+
+Relevant Files
+
+↓
+
+Context Builder
+
+↓
+
+Repository Context
+
+↓
+
+Prompt Builder
+
+↓
+
+LLM Provider
+
+↓
+
+AI Response
 ```
 
 ---
@@ -99,7 +169,7 @@ Semantic Search   Embedding Provider
 
 ```text
 personal-ai-code-assistant/
-│
+
 ├── apps/
 │   └── desktop/
 │
@@ -137,7 +207,7 @@ Completed
 
 ---
 
-## Project Index
+## File Index
 
 Completed
 
@@ -145,6 +215,8 @@ Completed
 - File name index
 - Extension index
 - Project statistics
+- FileIndex architecture
+- ProjectIndexStore
 
 ---
 
@@ -174,6 +246,22 @@ Completed
 
 ---
 
+## Intelligent Retrieval
+
+Completed
+
+- Query Analyzer
+- Project Vocabulary
+- Keyword Retriever
+- Context Builder
+- Retrieval Service
+- Retrieval Result
+- Retrieval Statistics
+- Context budgeting
+- Repository-aware retrieval pipeline
+
+---
+
 # Frontend Features
 
 Completed
@@ -197,7 +285,7 @@ Located in:
 packages/shared
 ```
 
-Includes:
+Includes
 
 - FileNode
 - FileType
@@ -210,6 +298,8 @@ Includes:
 - CodeChunk
 - Embedding
 - EmbeddingChunk
+- RetrievalResult
+- RetrievalStatistics
 
 ---
 
@@ -221,13 +311,23 @@ POST /scan
 POST /index
 POST /search
 POST /file
+POST /retrieval
+```
+
+Future
+
+```text
+POST /chat
+POST /semantic-search
+POST /embeddings
+GET  /providers
 ```
 
 ---
 
 # Coding Standards
 
-Always follow:
+Always follow
 
 - Clean Architecture
 - SOLID principles
@@ -236,21 +336,28 @@ Always follow:
 - Shared domain models
 - Strong TypeScript typing
 - Incremental development
+- Repository-aware architecture
+- Provider-independent AI integration
 
 ---
 
 # Current Focus
 
-Phase 9 – LLM Integration Layer
+Phase 10 – AI Chat & LLM Integration
 
 Objectives
 
-- Create provider interface.
-- Build provider factory.
-- Support multiple AI providers.
-- Build prompt builder.
-- Implement chat orchestration.
-- Prepare streaming responses.
+- Create `LLMProvider` interface.
+- Build `LLMProviderFactory`.
+- Implement OpenAI provider.
+- Implement Ollama provider.
+- Implement LM Studio provider.
+- Implement OpenRouter provider.
+- Build Prompt Builder.
+- Build Chat Service.
+- Connect Retrieval Service to LLM providers.
+- Build desktop AI Chat interface.
+- Support streaming AI responses.
 
 ---
 
@@ -264,20 +371,27 @@ When continuing development
 4. Use `import type` where appropriate.
 5. Keep frontend responsible only for UI.
 6. Keep backend responsible for business logic.
-7. Design all AI providers behind a common interface.
-8. Keep changes incremental and well-tested.
+7. Keep Retrieval independent from LLM providers.
+8. Design every AI provider through the common `LLMProvider` interface.
+9. Keep Prompt Builder independent from Chat Service.
+10. Design the architecture for future streaming support.
+11. Keep implementations incremental, modular, and well-tested.
 
 ---
 
 # Long-Term Vision
 
-The application will evolve into a repository-aware AI development environment capable of:
+The application will evolve into a repository-aware AI Software Engineering Platform capable of:
 
-- Understanding entire software projects.
+- Understanding complete software repositories.
 - Answering repository-aware questions.
-- Explaining code.
-- Generating new code.
+- Explaining project architecture.
+- Generating code.
+- Editing source files safely.
 - Suggesting refactors.
 - Generating documentation.
+- Creating unit tests.
 - Supporting multiple AI providers.
-- Running with either local or cloud-hosted models.
+- Running with local or cloud-hosted AI models.
+- Providing semantic repository understanding.
+- Supporting future multi-agent AI workflows.

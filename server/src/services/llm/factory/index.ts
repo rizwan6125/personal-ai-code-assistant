@@ -1,1 +1,1 @@
-export { LLMFactory } from "./LLMFactory";
+export * from "./LLMProviderFactory";

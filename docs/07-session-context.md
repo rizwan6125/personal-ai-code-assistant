@@ -2,7 +2,7 @@
 
 Last Updated
 
-2026-07-19
+2026-07-20
 
 ---
 
@@ -14,7 +14,7 @@ Personal AI Code Assistant
 
 # Current Phase
 
-Phase 9 – LLM Integration Layer
+Phase 10 – AI Chat & LLM Integration
 
 ---
 
@@ -28,7 +28,7 @@ Phase 9 – LLM Integration Layer
 - Health API
 - Recursive directory scanner
 - Ignore rules
-- Project indexing
+- File indexing
 - Project statistics
 - Search service
 - File reader service
@@ -39,10 +39,23 @@ Phase 9 – LLM Integration Layer
 - Dummy embedding provider
 - Vector index
 - Semantic search foundation
+- Query Analyzer
+- Project Vocabulary
+- Keyword Retriever
+- Context Builder
+- Retrieval Service
+- Retrieval Result
+- Retrieval Statistics
+- Context budgeting
+- Repository-aware retrieval pipeline
+- FileIndex architecture
+- ProjectIndexStore
+- Multi-provider LLM architecture foundation
 
 ### Current APIs
 
-GET /health
+```
+GET  /health
 
 POST /scan
 
@@ -51,6 +64,9 @@ POST /index
 POST /search
 
 POST /file
+
+POST /retrieval
+```
 
 ---
 
@@ -78,30 +94,30 @@ POST /file
 
 # Current Architecture
 
+```
 Desktop (React + Tauri)
-        │
-        ▼
-API Layer
-        │
-        ▼
-Express Backend
-        │
-        ├──────────────────────────────────────────────┐
-        ▼                                              ▼
- Scanner Service                              AI Context Builder
-        │                                              │
-        ▼                                              ▼
- Project Index                               Chunk Generator
-        │                                              │
-        ▼                                              ▼
- Search Service                             Embedding Provider
-        │                                              │
-        └──────────────────────┬───────────────────────┘
-                               ▼
-                         Semantic Search
-                               │
-                               ▼
-                        Local File System
+            │
+            ▼
+      API Service Layer
+            │
+            ▼
+      Express Backend
+            │
+ ┌──────────┼──────────────────────┐
+ ▼          ▼                      ▼
+Scanner   Retrieval           Chat Service
+Service    Service                 │
+ │           │                     │
+ ▼           ▼                     ▼
+FileIndex Context Builder    Prompt Builder
+ │           │                     │
+ ▼           ▼                     ▼
+Search   Retrieval Result     LLM Provider
+ │                                 │
+ └───────────────┬─────────────────┘
+                 ▼
+          Local / Cloud AI
+```
 
 ---
 
@@ -116,12 +132,24 @@ server/
 │
 └── src/
     ├── routes/
+    │   ├── health.ts
+    │   ├── scan.ts
+    │   ├── index.ts
+    │   ├── search.ts
+    │   ├── file.ts
+    │   ├── retrieval.ts
+    │   └── chat.ts (Phase 10)
+    │
     ├── services/
     │   ├── scanner/
     │   ├── indexing/
     │   ├── search/
+    │   ├── retrieval/
     │   ├── context/
-    │   └── embeddings/
+    │   ├── embeddings/
+    │   ├── llm/
+    │   └── chat/
+    │
     └── ...
 
 packages/
@@ -142,7 +170,7 @@ docs/
 ## Backend
 
 - Project scanner
-- Project indexing
+- File indexing
 - Search engine
 - File reader
 - AI Context Builder
@@ -152,6 +180,14 @@ docs/
 - Dummy embedding provider
 - Vector index
 - Semantic search foundation
+- Query Analyzer
+- Project Vocabulary
+- Keyword Retriever
+- Context Builder
+- Retrieval Service
+- Repository-aware Retrieval-Augmented Generation (RAG)
+- Retrieval statistics
+- Context budgeting
 
 ## Frontend
 
@@ -173,28 +209,35 @@ docs/
 - Shared package (`packages/shared`)
 - Shared domain models via `@personal-ai/shared`
 - Clean Architecture
-- Singleton ProjectIndex
+- SOLID principles
+- FileIndex architecture
+- ProjectIndexStore singleton
 - Relative path normalization
 - Folder-first sorting
 - Centralized Explorer expansion state
-- Provider-based AI architecture planned for Phase 9
+- Repository-aware retrieval pipeline
+- Provider-based AI architecture
+- LLM abstraction layer
 
 ---
 
 # Current Focus
 
-Phase 9 – LLM Integration Layer
+Phase 10 – AI Chat & LLM Integration
 
 Objectives:
 
-- Design provider interface.
+- Design `LLMProvider` interface.
 - Build provider factory.
-- Integrate OpenAI.
-- Support Ollama.
-- Support LM Studio.
-- Support OpenRouter.
-- Build prompt builder.
-- Create chat orchestration service.
+- Implement OpenAI provider.
+- Implement Ollama provider.
+- Implement LM Studio provider.
+- Implement OpenRouter provider.
+- Build Prompt Builder.
+- Build Chat Service.
+- Connect Retrieval Service to LLM providers.
+- Develop desktop AI Chat interface.
+- Support streaming AI responses.
 
 ---
 
@@ -207,6 +250,10 @@ When continuing development:
 - Import shared types only from `@personal-ai/shared`.
 - Use `import type` for interfaces and type aliases.
 - Keep backend services modular.
-- Maintain Clean Architecture.
-- Design the LLM layer using interchangeable providers.
-- Prepare the chat service for future streaming responses.
+- Maintain Clean Architecture and SOLID principles.
+- Keep retrieval independent from AI providers.
+- Build all providers through the common `LLMProvider` interface.
+- Keep Prompt Builder separate from Chat Service.
+- Design the architecture to support OpenAI, Ollama, LM Studio, OpenRouter, Claude, and Gemini.
+- Prepare all chat responses for future streaming support.
+- Ensure new providers can be added without modifying existing business logic.

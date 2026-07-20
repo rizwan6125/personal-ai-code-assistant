@@ -7,7 +7,7 @@ import type {
 
 import { llmConfig } from "../../../config";
 import { ContextService } from "../../context";
-import { LLMFactory } from "../factory";
+import { LLMProviderFactory } from "../factory";
 import { PromptBuilder } from "../prompt";
 import type { LLMProvider } from "../providers";
 
@@ -66,7 +66,7 @@ export class ChatService {
    * Get the configured LLM provider.
    */
   private getProvider(): LLMProvider {
-    return LLMFactory.create(llmConfig.provider);
+    return LLMProviderFactory.create(llmConfig.provider);
   }
 
   /**
