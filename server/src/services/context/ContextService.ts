@@ -4,13 +4,36 @@ import { projectStore } from "../indexing";
 import { buildProjectContext } from "./buildProjectContext";
 
 export class ContextService {
-  async build(projectPath?: string): Promise<AIContext | undefined> {
+  async build(
+    projectPath?: string
+  ): Promise<AIContext | undefined> {
     if (!projectPath) {
+      console.log("❌ No project path");
       return undefined;
     }
 
-    const fileIndex = projectStore.get();
+    console.log("Requested:", projectPath);
 
-    return buildProjectContext(projectPath, fileIndex);
+    console.log(
+      "Indexed Projects:",
+      projectStore.getProjects()
+    );
+
+    const fileIndex = projectStore.get(projectPath);
+
+    if (!fileIndex) {
+      console.log("❌ No FileIndex found");
+      return undefined;
+    }
+
+    console.log(
+      "Indexed Files:",
+      fileIndex.size()
+    );
+
+    return buildProjectContext(
+      projectPath,
+      fileIndex
+    );
   }
 }

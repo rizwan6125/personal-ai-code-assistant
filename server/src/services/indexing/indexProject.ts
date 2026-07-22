@@ -1,24 +1,32 @@
 import { stat } from "fs/promises";
 import path from "path";
 
-import { FileType } from "@personal-ai/shared";
-import type { FileNode, IndexedFile } from "@personal-ai/shared";
+import {
+  FileType,
+  type FileNode,
+} from "@personal-ai/shared";
 
 import { FileIndex } from "./FileIndex";
-import { projectStore } from "./ProjectIndexStore";
 
+/**
+ * Builds a fresh file index for a project.
+ *
+ * This function is intentionally pure.
+ * It does NOT interact with ProjectIndexStore.
+ */
 export async function buildFileIndex(
   root: FileNode
 ): Promise<FileIndex> {
-  const index = projectStore.get();
-
-  index.clear();
+  const index = new FileIndex();
 
   await traverse(root, index);
 
   return index;
 }
 
+/**
+ * Recursively indexes every file.
+ */
 async function traverse(
   node: FileNode,
   index: FileIndex
@@ -30,7 +38,9 @@ async function traverse(
       path: node.path,
       relativePath: node.relativePath,
       name: node.name,
-      extension: path.extname(node.name).replace(".", ""),
+      extension: path
+        .extname(node.name)
+        .replace(".", ""),
       size: stats.size,
       lastModified: stats.mtimeMs,
     });

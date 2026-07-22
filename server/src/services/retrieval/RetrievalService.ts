@@ -40,7 +40,22 @@ export class RetrievalService {
     keywords: string[],
     limit = 10
   ): IndexedFile[] {
-    const index = projectStore.get();
+    // NOTE:
+    // RetrievalService is not yet integrated into the chat pipeline.
+    // We'll complete the multi-project integration in Phase 11.
+    const projects = projectStore.getProjects();
+
+    if (projects.length === 0) {
+      return [];
+    }
+
+    const projectPath = projects[0];
+
+    const index = projectStore.get(projectPath);
+
+    if (!index) {
+      return [];
+    }
 
     // Build the vocabulary once per indexed project.
     this.vocabulary ??=

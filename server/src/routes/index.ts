@@ -1,25 +1,35 @@
 import { Router } from "express";
 
 import { scanDirectory } from "../services/scanner";
-import { buildFileIndex } from "../services/indexing";
+import {
+  buildFileIndex,
+  projectStore,
+} from "../services/indexing";
 
 const router = Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { path } = req.body;
+    const { path: projectPath } = req.body;
 
-    if (!path) {
+    if (!projectPath) {
       return res.status(400).json({
         message: "Project path is required.",
       });
     }
 
-    const tree = await scanDirectory(path);
+    // Scan project
+    const tree = await scanDirectory(projectPath);
+
+    // Build fresh index
     const index = await buildFileIndex(tree);
+
+    // Save index for this project
+    projectStore.replace(projectPath, index);
 
     return res.json({
       message: "Project indexed successfully.",
+      project: projectPath,
       files: index.size(),
     });
   } catch (error) {

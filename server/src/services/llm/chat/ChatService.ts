@@ -24,6 +24,11 @@ export class ChatService {
 
     const prompt = this.buildPrompt(request, context);
 
+    console.log("\n========== PROMPT DEBUG ==========");
+console.log("Prompt Length:", prompt.length);
+console.log(prompt.substring(0, 5000));
+console.log("========== END PROMPT ==========\n");
+
     const provider = this.getProvider();
 
     return this.executeChat(provider, prompt);
@@ -41,13 +46,23 @@ export class ChatService {
   }
 
   /**
-   * Build repository-aware AI context.
-   */
-  private async buildContext(
-    request: ChatServiceRequest
-  ): Promise<AIContext | undefined> {
-    return this.contextService.build(request.projectPath);
-  }
+ * Build repository-aware AI context.
+ */
+private async buildContext(
+  request: ChatServiceRequest
+): Promise<AIContext | undefined> {
+  const context = await this.contextService.build(
+    request.projectPath
+  );
+
+  console.log("\n========== CHAT DEBUG ==========");
+  console.log("Project Path:", request.projectPath);
+  console.log("Context Exists:", context !== undefined);
+  console.log("Total Files:", context?.totalFiles ?? 0);
+  console.log("================================\n");
+
+  return context;
+}
 
   /**
    * Build the final prompt sent to the LLM.

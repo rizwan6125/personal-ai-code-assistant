@@ -41,9 +41,5 @@ export interface ContextFile {
    */
   chunks: CodeChunk[];
 
-  /**
-   * Lower-cased searchable text used by the retrieval engine.
-   * Generated once when the project context is built.
-   */
-  searchableText: string;
+
 }

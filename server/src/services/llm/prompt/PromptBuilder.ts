@@ -1,35 +1,40 @@
 import type { PromptOptions } from "./PromptOptions";
 
+import { ContextFormatter } from "./ContextFormatter";
+
 export class PromptBuilder {
+  private readonly formatter = new ContextFormatter();
+
   build(options: PromptOptions): string {
     const sections: string[] = [];
 
-    if (options.includeInstructions !== false) {
-      sections.push(
-        [
-          "You are an AI software engineering assistant.",
-          "Answer questions using the provided repository context.",
-          "If the answer is not present in the context, clearly state that.",
-        ].join("\n")
-      );
-    }
+    sections.push(
+      [
+        "==============================",
+        "SYSTEM",
+        "==============================",
+        "You are an expert software engineering assistant.",
+        "Answer ONLY using the supplied repository context.",
+        "If the answer cannot be determined from the provided context, clearly state that.",
+        "Do not make assumptions or invent information.",
+      ].join("\n")
+    );
 
     if (options.context) {
       sections.push(
-        [
-          "Repository Context:",
-          JSON.stringify(options.context, null, 2),
-        ].join("\n\n")
+        this.formatter.format(options.context)
       );
     }
 
     sections.push(
       [
-        "User Question:",
+        "==============================",
+        "QUESTION",
+        "==============================",
         options.question,
-      ].join("\n\n")
+      ].join("\n")
     );
 
-    return sections.join("\n\n---\n\n");
+    return sections.join("\n\n");
   }
 }
