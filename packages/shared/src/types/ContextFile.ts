@@ -36,21 +36,14 @@ export interface ContextFile {
    */
   lastModified: number;
 
-
   /**
    * AI chunks.
    */
   chunks: CodeChunk[];
-}
 
-export interface ContextFile {
-  path: string;
-  relativePath: string;
-  name: string;
-  extension: string;
-  language: string;
-  size: number;
-  lastModified: number;
-
-  chunks: CodeChunk[];
+  /**
+   * Lower-cased searchable text used by the retrieval engine.
+   * Generated once when the project context is built.
+   */
+  searchableText: string;
 }
