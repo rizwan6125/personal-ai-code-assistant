@@ -20,3 +20,4 @@ export * from "./SearchResult";
 export * from "./StreamChunk";
 export * from "./AnalyzerKeyword";
 export * from "./AnalyzerResult";
+export * from "./ChatSession";

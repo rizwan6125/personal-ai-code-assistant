@@ -1,5 +1,5 @@
-import { CodeChunk } from "./CodeChunk";
-import { Embedding } from "./Embedding";
+import type { CodeChunk } from "./CodeChunk";
+import type { Embedding } from "./Embedding";
 
 export interface EmbeddingChunk {
   /**
@@ -8,7 +8,12 @@ export interface EmbeddingChunk {
   id: string;
 
   /**
-   * Project-relative file path.
+   * Absolute file path.
+   */
+  filePath: string;
+
+  /**
+   * Project-relative path.
    */
   relativePath: string;
 

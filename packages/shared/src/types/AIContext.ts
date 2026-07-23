@@ -26,6 +26,8 @@ export interface AIContext {
    */
   totalSize: number;
 
+  repositorySummary: string;
+
   /**
    * Files included in the AI context.
    */

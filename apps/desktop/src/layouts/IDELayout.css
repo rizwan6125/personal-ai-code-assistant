@@ -1,6 +1,8 @@
 .ide-layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+
+  /* Explorer | Editor | AI */
+  grid-template-columns: 300px 1fr 380px;
 
   height: 100%;
 }
@@ -17,4 +19,15 @@
   overflow: auto;
 
   background: #1e1e1e;
+}
+
+.ide-ai {
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  border-left: 1px solid #333;
+
+  background: #202020;
 }

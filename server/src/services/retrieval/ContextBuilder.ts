@@ -1,35 +1,43 @@
-import { readFile } from "fs/promises";
+import { readFile } from "node:fs/promises";
 
 import type { IndexedFile } from "@personal-ai/shared";
 
 /**
- * Represents the output of the context builder.
+ * Result returned after building LLM context.
  */
 export interface BuildContextResult {
   /**
-   * Formatted source code context.
+   * Formatted context string.
    */
   context: string;
 
   /**
-   * Total number of characters included.
+   * Total characters included.
    */
   characterCount: number;
 }
 
 /**
- * Builds LLM-ready context from retrieved project files.
+ * Builds an LLM-ready context from retrieved files.
+ *
+ * Responsibilities:
+ *  - Read project files
+ *  - Truncate large files
+ *  - Respect the overall prompt budget
+ *  - Format code blocks for the LLM
  */
 export class ContextBuilder {
-  /**
-   * Maximum characters read from a single file.
-   */
-  private readonly maxCharactersPerFile = 4_000;
+  constructor(
+    /**
+     * Maximum characters read from a single file.
+     */
+    private readonly maxCharactersPerFile = 4_000,
 
-  /**
-   * Maximum characters returned to the LLM.
-   */
-  private readonly maxTotalCharacters = 16_000;
+    /**
+     * Maximum total context sent to the LLM.
+     */
+    private readonly maxTotalCharacters = 100_000
+  ) {}
 
   /**
    * Builds formatted context.
@@ -41,13 +49,16 @@ export class ContextBuilder {
     let totalCharacters = 0;
 
     for (const file of files) {
-      const content = await this.readFileContent(file);
+      const content =
+        await this.readFileContent(file);
 
-      const section = this.formatSection(
-        file,
-        content
-      );
+      const section =
+        this.formatSection(
+          file,
+          content
+        );
 
+      // Respect prompt budget.
       if (
         totalCharacters + section.length >
         this.maxTotalCharacters
@@ -65,7 +76,7 @@ export class ContextBuilder {
 
     return {
       context,
-      characterCount: context.length,
+      characterCount: totalCharacters,
     };
   }
 
@@ -97,7 +108,7 @@ export class ContextBuilder {
   }
 
   /**
-   * Formats a file for LLM consumption.
+   * Formats a file for the LLM.
    */
   private formatSection(
     file: IndexedFile,

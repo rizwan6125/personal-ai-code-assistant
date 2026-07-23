@@ -17,8 +17,13 @@ function estimateTokens(text: string): number {
  */
 export function chunkFile(
   content: string,
-chunkSize: number = AI_CONTEXT_CONFIG.DEFAULT_CHUNK_SIZE
+  chunkSize: number = AI_CONTEXT_CONFIG.DEFAULT_CHUNK_SIZE
 ): CodeChunk[] {
+  // Skip completely empty files
+  if (!content.trim()) {
+    return [];
+  }
+
   const lines = content.split(/\r?\n/);
 
   const chunks: CodeChunk[] = [];
@@ -28,6 +33,11 @@ chunkSize: number = AI_CONTEXT_CONFIG.DEFAULT_CHUNK_SIZE
   for (let i = 0; i < lines.length; i += chunkSize) {
     const chunkLines = lines.slice(i, i + chunkSize);
     const chunkContent = chunkLines.join("\n");
+
+    // Skip empty chunks
+    if (!chunkContent.trim()) {
+      continue;
+    }
 
     chunks.push({
       id: `chunk-${chunkIndex}`,

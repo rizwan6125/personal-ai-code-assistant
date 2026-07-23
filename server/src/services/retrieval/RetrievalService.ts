@@ -1,106 +1,116 @@
 import { performance } from "node:perf_hooks";
 
 import type {
-  IndexedFile,
   RetrievalResult,
 } from "@personal-ai/shared";
 
 import { projectStore } from "../indexing";
 
 import { ContextBuilder } from "./ContextBuilder";
-import { KeywordRetriever } from "./KeywordRetriever";
-import { ProjectVocabulary } from "./ProjectVocabulary";
+import { HybridRetriever } from "./HybridRetriever";
 import { QueryAnalyzer } from "./QueryAnalyzer";
 
 /**
  * Coordinates project retrieval strategies.
  */
 export class RetrievalService {
+  /**
+   * Analyzes the user's query.
+   */
   private readonly queryAnalyzer =
     new QueryAnalyzer();
 
-  private readonly keywordRetriever =
-    new KeywordRetriever();
+  /**
+   * Hybrid keyword + semantic retriever.
+   */
+  private readonly hybridRetriever =
+    new HybridRetriever();
 
-  private readonly projectVocabulary =
-    new ProjectVocabulary();
-
+  /**
+   * Builds the final LLM context.
+   */
   private readonly contextBuilder =
     new ContextBuilder();
 
   /**
-   * Cached project vocabulary.
-   */
-  private vocabulary?: Set<string>;
-
-  /**
-   * Retrieves the most relevant files for the provided keywords.
-   */
-  retrieve(
-    keywords: string[],
-    limit = 10
-  ): IndexedFile[] {
-    // NOTE:
-    // RetrievalService is not yet integrated into the chat pipeline.
-    // We'll complete the multi-project integration in Phase 11.
-    const projects = projectStore.getProjects();
-
-    if (projects.length === 0) {
-      return [];
-    }
-
-    const projectPath = projects[0];
-
-    const index = projectStore.get(projectPath);
-
-    if (!index) {
-      return [];
-    }
-
-    // Build the vocabulary once per indexed project.
-    this.vocabulary ??=
-      this.projectVocabulary.build(index);
-
-    return this.keywordRetriever.retrieve(
-      index,
-      keywords,
-      limit
-    );
-  }
-
-  /**
-   * Retrieves relevant files and builds an LLM-ready retrieval result.
+   * Retrieves relevant files and builds an LLM-ready context.
    */
   async retrieveContext(
     query: string,
-    limit = 10
+    limit = 20
   ): Promise<RetrievalResult> {
-    const startedAt = performance.now();
+    const startedAt =
+      performance.now();
 
     const keywords =
       this.queryAnalyzer.analyze(query);
 
-    const files = this.retrieve(
-      keywords,
-      limit
-    );
+    const projects =
+      projectStore.getProjects();
+
+    if (projects.length === 0) {
+      return {
+        files: [],
+        context: "",
+        keywords,
+        statistics: {
+          fileCount: 0,
+          characterCount: 0,
+          durationMs:
+            performance.now() -
+            startedAt,
+        },
+      };
+    }
+
+    const projectPath =
+      projects[0];
+
+    const index =
+      projectStore.get(projectPath);
+
+    if (!index) {
+      return {
+        files: [],
+        context: "",
+        keywords,
+        statistics: {
+          fileCount: 0,
+          characterCount: 0,
+          durationMs:
+            performance.now() -
+            startedAt,
+        },
+      };
+    }
+
+    const retrievedFiles =
+      await this.hybridRetriever.retrieve(
+        index,
+        query,
+        keywords,
+        limit
+      );
 
     const {
       context,
       characterCount,
-    } = await this.contextBuilder.build(
-      files
-    );
+    } =
+      await this.contextBuilder.build(
+        retrievedFiles
+      );
 
     const durationMs =
-      performance.now() - startedAt;
+      performance.now() -
+      startedAt;
 
     return {
-      files,
+      files: retrievedFiles,
       context,
       keywords,
       statistics: {
-        fileCount: files.length,
+        fileCount:
+          retrievedFiles.length,
         characterCount,
         durationMs,
       },
@@ -108,11 +118,10 @@ export class RetrievalService {
   }
 
   /**
-   * Clears cached retrieval state.
-   * Call this after rebuilding the project index.
+   * Clears retrieval state.
    */
   invalidate(): void {
-    this.vocabulary = undefined;
+    // Reserved for future caching.
   }
 }
 

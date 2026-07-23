@@ -4,6 +4,7 @@ import Explorer from "./components/Explorer/Explorer";
 import FileViewer from "./components/Editor/FileViewer";
 import SearchBar from "./components/Search/SearchBar";
 import SearchResults from "./components/Search/SearchResults";
+import AIChat from "./components/AI/AIChat";
 import IDELayout from "./layouts/IDELayout";
 
 import {
@@ -14,38 +15,57 @@ import {
 } from "./services/api";
 
 import { FileType } from "@personal-ai/shared";
-import type { FileNode, SearchResult } from "@personal-ai/shared";
+import type {
+  FileNode,
+  SearchResult,
+} from "@personal-ai/shared";
 
 import "./App.css";
 
 function App() {
   const [projectPath, setProjectPath] = useState("");
-  const [tree, setTree] = useState<FileNode | null>(null);
+
+  const [tree, setTree] = useState<FileNode | null>(
+    null
+  );
 
   const [selectedFile, setSelectedFile] =
     useState<FileNode | null>(null);
 
-  const [fileContent, setFileContent] = useState("");
+  const [fileContent, setFileContent] =
+    useState("");
 
   const [searchResults, setSearchResults] =
     useState<SearchResult[]>([]);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] =
+    useState(false);
+
+  const [status, setStatus] =
+    useState("Ready");
 
   const [error, setError] = useState("");
 
   async function handleScan() {
-    if (!projectPath.trim()) return;
+  console.log("Scanning project:", projectPath);
+
+  if (!projectPath.trim()) return;
 
     try {
       setLoading(true);
       setError("");
 
-const tree = await scanProject(projectPath);
+      setStatus("Scanning project...");
 
-await indexProject(projectPath);
+      const tree = await scanProject(projectPath);
 
-setTree(tree);
+      setStatus("Indexing project...");
+
+      await indexProject(projectPath);
+
+      setTree(tree);
+
+      setStatus("AI Ready ✅");
 
       // Reset editor
       setSelectedFile(null);
@@ -55,13 +75,17 @@ setTree(tree);
       setSearchResults([]);
     } catch (err) {
       console.error(err);
+
       setError("Failed to scan project.");
+      setStatus("Failed");
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleFileClick(node: FileNode) {
+  async function handleFileClick(
+    node: FileNode
+  ) {
     try {
       const result = await readFile(node.path);
 
@@ -110,6 +134,8 @@ setTree(tree);
     }
   }
 
+  console.log("App projectPath:", projectPath);
+
   return (
     <div className="app">
       <header className="app-header">
@@ -149,20 +175,34 @@ setTree(tree);
 
         {tree && (
           <IDELayout
-            explorer={
-              <Explorer
-                tree={tree}
-                onFileClick={handleFileClick}
-                selectedFile={selectedFile}
-              />
-            }
-            editor={
-              <FileViewer
-                fileName={selectedFile?.name ?? ""}
-                content={fileContent}
-              />
-            }
-          />
+  explorer={
+    <Explorer
+      tree={tree}
+      onFileClick={handleFileClick}
+      selectedFile={selectedFile}
+    />
+  }
+  editor={
+    <FileViewer
+      fileName={selectedFile?.name ?? ""}
+      content={fileContent}
+    />
+  }
+  ai={
+  <AIChat
+    projectPath={projectPath}
+    currentFile={
+      selectedFile
+        ? {
+            path: selectedFile.path,
+            name: selectedFile.name,
+            content: fileContent,
+          }
+        : undefined
+    }
+  />
+}
+/>
         )}
       </main>
 
@@ -170,10 +210,10 @@ setTree(tree);
         <span>
           {selectedFile
             ? `Opened: ${selectedFile.relativePath}`
-            : "Ready"}
+            : status}
         </span>
 
-        <span>Phase 6</span>
+        <span>Phase 10.5</span>
       </footer>
     </div>
   );

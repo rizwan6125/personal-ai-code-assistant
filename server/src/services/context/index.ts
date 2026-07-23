@@ -4,3 +4,4 @@ export * from "./ContextService";
 export * from "./chunkFile";
 export * from "./detectLanguage";
 export * from "./isSupportedFile";
+export * from "./RepositorySummary";

@@ -1,15 +1,23 @@
-/**
- * Embedding configuration.
- */
 export const EMBEDDING_CONFIG = {
   /**
-   * Maximum number of embedding requests
-   * processed concurrently.
+   * Ollama embedding model.
    */
-  MAX_CONCURRENT_REQUESTS: 4,
+  MODEL: process.env.EMBEDDING_MODEL ?? "nomic-embed-text",
 
   /**
-   * Default embedding model.
+   * Ollama base URL.
    */
-  DEFAULT_MODEL: "dummy",
+  BASE_URL:
+    process.env.EMBEDDING_BASE_URL ??
+    "http://localhost:11434",
+
+  /**
+   * Number of concurrent embedding requests.
+   */
+  MAX_CONCURRENT_REQUESTS: 5,
+
+  /**
+   * Request timeout (ms).
+   */
+  TIMEOUT: 30000,
 } as const;

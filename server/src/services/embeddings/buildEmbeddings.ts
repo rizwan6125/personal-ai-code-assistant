@@ -43,17 +43,39 @@ export async function buildEmbeddings(
 
     const embeddingChunks = await Promise.all(
       batch.map(async ({ file, chunk }) => {
-        const embedding = await provider.generateEmbedding(
-          chunk.content
-        );
+
+        console.log("=================================");
+console.log("File:", file.relativePath);
+console.log("Chunk ID:", chunk.id);
+console.log("Content Length:", chunk.content.length);
+console.log(
+  "Preview:",
+  JSON.stringify(chunk.content.substring(0, 100))
+);
+console.log("=================================");
+
+        const text = chunk.content;
+
+console.log("=================================");
+console.log("Chunk ID:", chunk.id);
+console.log("Type:", typeof text);
+console.log("Length:", text?.length);
+console.log(
+  "Preview:",
+  JSON.stringify(text?.slice(0, 100))
+);
+console.log("=================================");
+
+const embedding = await provider.generateEmbedding(text);
 
         return {
-          id: chunk.id,
-          relativePath: file.relativePath,
-          language: file.language,
-          chunk,
-          embedding,
-        } satisfies EmbeddingChunk;
+  id: `${file.relativePath}:chunk-${chunk.index}`,
+  filePath: file.path,
+  relativePath: file.relativePath,
+  language: file.language,
+  chunk,
+  embedding,
+} satisfies EmbeddingChunk;
       })
     );
 

@@ -18,6 +18,15 @@ interface OllamaChatResponse {
   };
 }
 
+interface OllamaStreamResponse {
+  model: string;
+  message?: {
+    role: string;
+    content: string;
+  };
+  done: boolean;
+}
+
 export class OllamaProvider implements LLMProvider {
   /**
    * Provider identifier.
@@ -28,7 +37,7 @@ export class OllamaProvider implements LLMProvider {
    * Provider capabilities.
    */
   public readonly capabilities: ProviderCapabilities = {
-    streaming: false,
+    streaming: true,
     vision: false,
     embeddings: false,
     functionCalling: false,
@@ -41,33 +50,15 @@ export class OllamaProvider implements LLMProvider {
   ) {}
 
   /**
-   * Send a chat request to Ollama.
+   * Send a normal (non-streaming) chat request.
    */
   async chat(
     request: ChatRequest
   ): Promise<ChatResponse> {
-    const response = await fetch(
-      `${this.config.baseUrl}/api/chat`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: this.config.model,
-          messages: this.toOllamaMessages(
-            request.messages
-          ),
-          stream: false,
-        }),
-      }
+    const response = await this.createRequest(
+      request,
+      false
     );
-
-    if (!response.ok) {
-      throw new Error(
-        `Ollama request failed (${response.status})`
-      );
-    }
 
     const result =
       (await response.json()) as OllamaChatResponse;
@@ -88,26 +79,126 @@ export class OllamaProvider implements LLMProvider {
   }
 
   /**
-   * Streaming will be implemented later.
+   * Stream the response from Ollama.
    */
   async *stream(
-    _request: ChatRequest
+    request: ChatRequest
   ): AsyncGenerator<StreamChunk> {
-    throw new Error(
-      "Streaming is not implemented yet."
+    const response = await this.createRequest(
+      request,
+      true
     );
+
+    if (!response.body) {
+      throw new Error(
+        "Ollama returned an empty stream."
+      );
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    let buffer = "";
+
+    while (true) {
+      const { done, value } =
+        await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      buffer += decoder.decode(value, {
+        stream: true,
+      });
+
+      const lines = buffer.split("\n");
+
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        if (!line.trim()) {
+          continue;
+        }
+
+        const chunk =
+          JSON.parse(
+            line
+          ) as OllamaStreamResponse;
+
+        if (chunk.done) {
+          return;
+        }
+
+        const content =
+          chunk.message?.content ?? "";
+
+        if (!content) {
+          continue;
+        }
+
+        yield {
+          content,
+          done: false,
+        };
+      }
+    }
+
+    yield {
+      content: "",
+      done: true,
+    };
   }
 
   /**
-   * Convert our internal messages
-   * to Ollama format.
+   * Create a request to Ollama.
+   *
+   * Shared by chat() and stream().
+   */
+  private async createRequest(
+    request: ChatRequest,
+    stream: boolean
+  ): Promise<Response> {
+    const response = await fetch(
+      `${this.config.baseUrl}/api/chat`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+        body: JSON.stringify({
+          model: this.config.model,
+          messages:
+            this.toOllamaMessages(
+              request.messages
+            ),
+          stream,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Ollama request failed (${response.status})`
+      );
+    }
+
+    return response;
+  }
+
+  /**
+   * Convert internal messages into
+   * Ollama's expected format.
    */
   private toOllamaMessages(
     messages: ChatMessage[]
   ) {
-    return messages.map((message) => ({
-      role: message.role,
-      content: message.content,
-    }));
+    return messages.map(
+      ({ role, content }) => ({
+        role,
+        content,
+      })
+    );
   }
 }

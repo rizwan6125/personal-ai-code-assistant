@@ -1,11 +1,15 @@
+/**
+ * Represents a vector embedding generated
+ * by an embedding model.
+ */
 export interface Embedding {
   /**
-   * Embedding model name.
+   * Name of the embedding model.
    */
   model: string;
 
   /**
-   * Numerical vector.
+   * Embedding vector.
    */
   vector: number[];
 }

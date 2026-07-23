@@ -14,12 +14,13 @@ export class ContextService {
 
     console.log("Requested:", projectPath);
 
-    console.log(
-      "Indexed Projects:",
-      projectStore.getProjects()
-    );
+    console.log("\n========== CONTEXT STORE ==========");
+console.log("Store Object:", projectStore);
+console.log("Projects:", projectStore.getProjects());
+console.log("==================================\n");
 
-    const fileIndex = projectStore.get(projectPath);
+    const fileIndex =
+      projectStore.get(projectPath);
 
     if (!fileIndex) {
       console.log("❌ No FileIndex found");
