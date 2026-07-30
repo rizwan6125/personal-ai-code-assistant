@@ -1,10 +1,23 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-createRoot(document.getElementById('root')!).render(
+import App from "./App";
+
+import { AICommandProvider } from "./context/AICommandContext";
+import { ThemeProvider } from "./context/ThemeContext";
+
+import "./styles/variables.css";
+import "./styles/base.css";
+import "./index.css";
+
+createRoot(
+  document.getElementById("root")!
+).render(
   <StrictMode>
-    <App />
-  </StrictMode>,
-)
+    <ThemeProvider>
+      <AICommandProvider>
+        <App />
+      </AICommandProvider>
+    </ThemeProvider>
+  </StrictMode>
+);

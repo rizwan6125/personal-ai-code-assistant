@@ -6,15 +6,54 @@ import type {
   SearchResult,
 } from "@personal-ai/shared";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+export interface EditRequest {
+  projectPath: string;
+  file: string;
+  content: string;
+  instruction: string;
+}
+
+export interface PatchOperation {
+  type:
+    | "insert"
+    | "replace"
+    | "delete";
+
+  start: number;
+  end: number;
+
+  text: string;
+
+  reason?: string;
+}
+
+export interface Patch {
+  file: string;
+  operations: PatchOperation[];
+  summary?: string;
+}
+
+export interface EditResult {
+  patches: Patch[];
+  preview: string;
+  valid: boolean;
+}
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ??
+  "http://localhost:3001";
 
 /**
  * Generic API request helper.
  */
-async function apiRequest<T>(
+export async function apiRequest<T>(
   endpoint: string,
   body: unknown
 ): Promise<T> {
+  console.log("🌐 API Request");
+  console.log("URL:", `${API_BASE_URL}${endpoint}`);
+  console.log("Body:", body);
+
   const response = await fetch(
     `${API_BASE_URL}${endpoint}`,
     {
@@ -26,14 +65,18 @@ async function apiRequest<T>(
     }
   );
 
+  console.log("Status:", response.status);
+
   const data = await response.json();
+
+  console.log("Response:", data);
 
   if (!response.ok) {
     throw new Error(
-  data.message ??
-  data.error ??
-  "Request failed."
-);
+      data.message ??
+      data.error ??
+      "Request failed."
+    );
   }
 
   return data as T;
@@ -57,7 +100,7 @@ export async function indexProject(
   projectPath: string
 ) {
   return apiRequest("/index", {
-    path: projectPath,
+    projectPath,
   });
 }
 
@@ -71,6 +114,19 @@ export async function readFile(
 }> {
   return apiRequest("/file", {
     path: filePath,
+  });
+}
+
+/**
+ * Save a file.
+ */
+export async function saveFile(
+  filePath: string,
+  content: string
+): Promise<void> {
+  await apiRequest("/file/save", {
+    path: filePath,
+    content,
   });
 }
 
@@ -130,7 +186,8 @@ export async function streamChatWithAI(
     {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type":
+          "application/json",
       },
       body: JSON.stringify({
         ...request,
@@ -141,10 +198,13 @@ export async function streamChatWithAI(
   );
 
   if (!response.ok) {
-    let message = "Streaming request failed.";
+    let message =
+      "Streaming request failed.";
 
     try {
-      const error = await response.json();
+      const error =
+        await response.json();
+
       message =
         error.message ??
         error.error ??
@@ -162,7 +222,9 @@ export async function streamChatWithAI(
     );
   }
 
-  const reader = response.body.getReader();
+  const reader =
+    response.body.getReader();
+
   const decoder = new TextDecoder();
 
   let buffer = "";
@@ -179,12 +241,15 @@ export async function streamChatWithAI(
       stream: true,
     });
 
-    const events = buffer.split("\n\n");
+    const events =
+      buffer.split("\n\n");
 
     buffer = events.pop() ?? "";
 
     for (const event of events) {
-      if (!event.startsWith("data:")) {
+      if (
+        !event.startsWith("data:")
+      ) {
         continue;
       }
 
@@ -196,7 +261,9 @@ export async function streamChatWithAI(
         continue;
       }
 
-      const chunk = JSON.parse(json) as {
+      const chunk = JSON.parse(
+        json
+      ) as {
         content?: string;
         done?: boolean;
       };
@@ -210,4 +277,16 @@ export async function streamChatWithAI(
       }
     }
   }
+}
+
+/**
+ * Request an AI edit preview.
+ */
+export async function editCode(
+  request: EditRequest
+): Promise<EditResult> {
+  return apiRequest<EditResult>(
+    "/edit",
+    request
+  );
 }

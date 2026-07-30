@@ -14,7 +14,7 @@ export const EMBEDDING_CONFIG = {
   /**
    * Number of concurrent embedding requests.
    */
-  MAX_CONCURRENT_REQUESTS: 5,
+  MAX_CONCURRENT_REQUESTS: 1,
 
   /**
    * Request timeout (ms).

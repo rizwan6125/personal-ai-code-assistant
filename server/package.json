@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts"
+    "dev": "tsx watch src/index.ts",
+    "test:symbols": "tsx src/services/code-intelligence/testSymbolIndexer.ts",
+    "debug:symbol": "tsx src/services/code-intelligence/debug.ts"
   },
   "dependencies": {
     "@personal-ai/shared": "file:../packages/shared",
@@ -15,6 +17,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.3",
+    "tsup": "^8.5.1",
     "tsx": "^4.23.1",
     "typescript": "^6.0.3"
   }

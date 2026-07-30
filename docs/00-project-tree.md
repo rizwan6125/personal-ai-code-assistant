@@ -1,4 +1,4 @@
-# Current Folder Structure
+# Current Project Folder Structure
 
 ```text
 personal-ai-code-assistant/
@@ -6,49 +6,84 @@ personal-ai-code-assistant/
 ├── apps/
 │   └── desktop/
 │       ├── src/
-│       │   ├── components/
+│       │
+│       ├── components/
+│       │   │
+│       │   ├── AI/
+│       │   │   ├── AIPanel.tsx
+│       │   │   ├── AICommandInput.tsx
+│       │   │   ├── AIPreview.tsx
+│       │   │   └── AI.css
+│       │   │
+│       │   ├── App/
+│       │   │   ├── AppHeader.tsx
+│       │   │   ├── AppHeader.css
+│       │   │   ├── AppToolbar.tsx
+│       │   │   ├── AppToolbar.css
+│       │   │   ├── SearchPanel.tsx
+│       │   │   ├── SearchPanel.css
+│       │   │   ├── StatusBar.tsx
+│       │   │   └── StatusBar.css
+│       │   │
+│       │   ├── CommandPalette/
+│       │   │   ├── CommandPalette.tsx
+│       │   │   ├── CommandItem.tsx
+│       │   │   └── CommandPalette.css
+│       │   │
+│       │   ├── Common/
+│       │   │   └── ConfirmDialog.tsx
+│       │   │
+│       │   ├── Editor/
+│       │   │   ├── EditorWorkspace.tsx
+│       │   │   ├── EditorTabs.tsx
+│       │   │   ├── Breadcrumbs.tsx
+│       │   │   ├── FileViewer.tsx
+│       │   │   └── FileIcon.tsx
 │       │   │
 │       │   ├── Explorer/
 │       │   │   ├── Explorer.tsx
 │       │   │   ├── ExplorerNode.tsx
 │       │   │   └── Explorer.css
 │       │   │
-│       │   ├── FileViewer/
-│       │   │   ├── FileViewer.tsx
-│       │   │   └── FileViewer.css
-│       │   │
-│       │   ├── IDELayout/
-│       │   │   ├── IDELayout.tsx
-│       │   │   └── IDELayout.css
-│       │   │
-│       │   ├── SearchBar/
-│       │   │   ├── SearchBar.tsx
-│       │   │   └── SearchBar.css
-│       │   │
-│       │   ├── SearchResults/
-│       │   │   ├── SearchResults.tsx
-│       │   │   └── SearchResults.css
-│       │   │
-│       │   └── Chat/                     (Phase 10)
-│       │       ├── Chat.tsx
-│       │       ├── ChatMessage.tsx
-│       │       └── Chat.css
+│       │   └── Search/
+│       │       ├── SearchBar.tsx
+│       │       └── SearchResults.tsx
+│       │
+│       ├── context/
+│       │   ├── ThemeContext.tsx
+│       │   └── AICommandContext.tsx
+│       │
+│       ├── hooks/
+│       │   ├── useWorkspace.ts
+│       │   ├── useEditor.ts
+│       │   ├── useSearch.ts
+│       │   ├── useFileActions.ts
+│       │   ├── useGlobalShortcuts.ts
+│       │   ├── useCommandPalette.ts
+│       │   ├── useAppCommands.ts
+│       │   └── useEdit.ts
 │       │
 │       ├── layouts/
-│       │   └── IDELayout.tsx
+│       │   ├── IDELayout.tsx
+│       │   └── IDELayout.css
 │       │
 │       ├── services/
 │       │   ├── api.ts
-│       │   └── chat.ts                  (Phase 10)
+│       │   ├── edits.ts
+│       │   └── chatStorage.ts
 │       │
-│       ├── hooks/
-│       │
-│       ├── contexts/
+│       ├── styles/
+│       │   ├── base.css
+│       │   └── variables.css
 │       │
 │       ├── types/
+│       │   ├── command.ts
+│       │   └── editor.ts
 │       │
 │       ├── App.tsx
-│       └── main.tsx
+│       ├── App.css
+│       ├── main.tsx
+│       └── index.css
 │
 │       └── src-tauri/
 │           ├── capabilities/
@@ -60,96 +95,72 @@ personal-ai-code-assistant/
 ├── server/
 │   ├── src/
 │   │
+│   ├── config/
+│   │   └── llm.ts
+│   │
 │   ├── routes/
-│   │   ├── health.ts
-│   │   ├── scan.ts
+│   │   ├── assistant.ts
 │   │   ├── file.ts
-│   │   ├── index.ts
-│   │   ├── search.ts
+│   │   ├── health.ts
 │   │   ├── retrieval.ts
-│   │   └── chat.ts                    (Phase 10)
+│   │   ├── scan.ts
+│   │   └── search.ts
 │   │
 │   ├── services/
-│   │
-│   │   ├── scanner/
-│   │   │   ├── ignore.ts
-│   │   │   ├── scanner.ts
-│   │   │   └── index.ts
 │   │   │
-│   │   ├── file/
-│   │   │   ├── readFile.ts
-│   │   │   └── index.ts
-│   │   │
-│   │   ├── search/
-│   │   │   ├── searchFiles.ts
-│   │   │   └── index.ts
-│   │   │
-│   │   ├── indexing/
-│   │   │   ├── FileIndex.ts
-│   │   │   ├── ProjectIndexStore.ts
-│   │   │   ├── buildFileIndex.ts
-│   │   │   ├── statistics.ts
-│   │   │   └── index.ts
-│   │   │
-│   │   ├── retrieval/
-│   │   │   ├── QueryAnalyzer.ts
-│   │   │   ├── ProjectVocabulary.ts
-│   │   │   ├── Retriever.ts
-│   │   │   ├── KeywordRetriever.ts
-│   │   │   ├── ContextBuilder.ts
-│   │   │   ├── RetrievalService.ts
+│   │   ├── chat/
+│   │   │   ├── ChatService.ts
+│   │   │   ├── ContextService.ts
 │   │   │   └── index.ts
 │   │   │
 │   │   ├── context/
-│   │   │   ├── buildAIContext.ts
-│   │   │   ├── chunkText.ts
-│   │   │   ├── createChunks.ts
-│   │   │   ├── createContextFile.ts
-│   │   │   └── index.ts
 │   │   │
 │   │   ├── embeddings/
-│   │   │   ├── EmbeddingProvider.ts
-│   │   │   ├── DummyEmbeddingProvider.ts
-│   │   │   ├── VectorIndex.ts
-│   │   │   └── index.ts
 │   │   │
-│   │   ├── llm/                        (Phase 10)
-│   │   │   ├── providers/
+│   │   ├── file/
+│   │   │
+│   │   ├── indexing/
+│   │   │
+│   │   ├── llm/
 │   │   │   ├── factory/
 │   │   │   ├── prompt/
+│   │   │   ├── providers/
+│   │   │   ├── LLMClient.ts
 │   │   │   └── index.ts
 │   │   │
-│   │   ├── chat/                       (Phase 10)
-│   │   │   ├── ChatService.ts
+│   │   ├── retrieval/
+│   │   │   ├── KeywordRetriever.ts
+│   │   │   ├── SemanticRetriever.ts
+│   │   │   ├── RetrievalService.ts
+│   │   │   ├── ContextBuilder.ts
 │   │   │   └── index.ts
 │   │   │
-│   │   └── index.ts
+│   │   └── scanner/
 │   │
+│   ├── app.ts
+│   ├── index.ts
 │   └── package.json
 │
 ├── packages/
 │   └── shared/
 │       ├── src/
 │       │
-│       ├── index.ts
-│       │
 │       ├── types/
+│       │   ├── AIContext.ts
+│       │   ├── CodeChunk.ts
+│       │   ├── ContextFile.ts
+│       │   ├── Embedding.ts
+│       │   ├── EmbeddingChunk.ts
 │       │   ├── FileNode.ts
 │       │   ├── FileType.ts
 │       │   ├── IndexedFile.ts
 │       │   ├── ProjectStats.ts
-│       │   ├── SearchResult.ts
-│       │   ├── SearchMatch.ts
-│       │   ├── AIContext.ts
-│       │   ├── ContextFile.ts
-│       │   ├── CodeChunk.ts
-│       │   ├── Embedding.ts
-│       │   ├── EmbeddingChunk.ts
 │       │   ├── RetrievalResult.ts
-│       │   └── RetrievalStatistics.ts
+│       │   ├── RetrievalStatistics.ts
+│       │   ├── SearchMatch.ts
+│       │   └── SearchResult.ts
 │       │
-│       ├── dist/
-│       │
+│       ├── index.ts
 │       ├── package.json
 │       ├── tsconfig.json
 │       └── tsup.config.ts
@@ -163,10 +174,53 @@ personal-ai-code-assistant/
 │   ├── 05-decisions.md
 │   ├── 06-roadmap.md
 │   ├── 07-session-context.md
-│   └── 08-ai-context.md
+│   ├── 08-ai-context.md
+│   ├── log-update.md
+│   └── open-ai-new-chat-prompt.md
 │
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
 └── README.md
 ```
+
+---
+
+## Current Project Status
+
+### Backend
+- ✅ Dependency Injection architecture
+- ✅ LLM Provider abstraction
+- ✅ Ollama integration
+- ✅ OpenAI-ready provider architecture
+- ✅ Semantic Retrieval pipeline
+- ✅ Keyword Retrieval
+- ✅ Context Builder
+- ✅ Prompt Builder
+- ✅ Chat Service
+- ✅ Assistant API
+- ✅ Integration tests completed
+
+### Frontend
+- ✅ IDE Layout
+- ✅ Theme System
+- ✅ Explorer
+- ✅ Monaco Editor
+- ✅ Multi-tab editing
+- ✅ Breadcrumb navigation
+- ✅ File icons
+- ✅ Search panel
+- ✅ AI editing panel
+- ✅ Command Palette (initial version)
+- ✅ Confirm dialog for unsaved files
+- ✅ Status bar
+- ✅ Modular App architecture
+- ✅ Custom React hooks architecture
+
+### Current Development Phase
+
+**Phase 16 Completed – Frontend Architecture Refactoring**
+
+The application has been refactored into reusable components and custom hooks, significantly reducing the complexity of `App.tsx` and improving maintainability.
+
+The next phase focuses on adding advanced IDE functionality rather than further architectural refactoring.

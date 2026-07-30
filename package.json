@@ -6,11 +6,24 @@
     "packages/*",
     "server"
   ],
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
+  },
   "devDependencies": {
-    "tsup": "^8.5.1"
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^4.1.10",
+    "supertest": "^7.2.2",
+    "tsup": "^8.5.1",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
-    "openai": "^6.48.0"
+    "lucide-react": "^1.27.0",
+    "openai": "^6.48.0",
+    "react-icons": "^5.7.0",
+    "vscode-icons-js": "^11.6.1"
   }
 }

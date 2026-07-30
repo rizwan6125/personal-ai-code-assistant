@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { FileNode } from "../../types/FileNode";
+import type { FileNode } from "@personal-ai/shared";
 import ExplorerNode from "./ExplorerNode";
 
 interface ExplorerProps {

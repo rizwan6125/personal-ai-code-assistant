@@ -1,18 +1,13 @@
 import { Router } from "express";
 
-import { scanDirectory } from "../services/scanner";
-import {
-  buildFileIndex,
-  projectStore,
-} from "../services/indexing";
-
-import { embeddingService } from "../services/embeddings";
+import { projectStore } from "../services/indexing";
+import { projectIndexer } from "../services/indexing/ProjectIndexer";
 
 const router = Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { path: projectPath } = req.body;
+    const { projectPath } = req.body;
 
     console.log("\n========== INDEX REQUEST ==========");
     console.log("Request Body:");
@@ -25,18 +20,19 @@ router.post("/", async (req, res) => {
       });
     }
 
-    console.log("📂 Scanning project...");
-    const tree = await scanDirectory(projectPath);
+    console.log("🚀 Indexing project...");
 
-    console.log("📑 Building file index...");
-    const index = await buildFileIndex(tree);
-
-    console.log("💾 Storing project index...");
-    projectStore.replace(projectPath, index);
+    const { index } =
+      await projectIndexer.indexProject(
+        projectPath
+      );
 
     console.log("\n========== PROJECT STORE ==========");
     console.log("Stored Project :", projectPath);
-    console.log("Projects       :", projectStore.getProjects());
+    console.log(
+      "Projects       :",
+      projectStore.getProjects()
+    );
     console.log(
       "Has Project    :",
       projectStore.has(projectPath)
@@ -46,9 +42,6 @@ router.post("/", async (req, res) => {
       index.size()
     );
     console.log("===================================\n");
-
-    console.log("🧠 Generating embeddings...");
-    await embeddingService.indexProject(projectPath);
 
     console.log("✅ Indexing complete.\n");
 

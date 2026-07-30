@@ -1,0 +1,253 @@
+/* ============================================================
+   AI Panel
+   Personal AI Code Assistant
+============================================================ */
+
+.ai-panel {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background: var(--bg-panel);
+  color: var(--text-primary);
+
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
+}
+
+/* ============================================================
+   Header
+============================================================ */
+
+.ai-panel-header {
+  display: flex;
+  align-items: center;
+
+  min-height: 48px;
+
+  padding: 0 var(--space-4);
+
+  font-size: var(--font-size-md);
+  font-weight: 600;
+
+  color: var(--text-primary);
+
+  background: var(--bg-panel);
+
+  border-bottom: 1px solid var(--border-color);
+
+  box-shadow: var(--shadow-xs);
+
+  user-select: none;
+}
+
+/* ============================================================
+   Tabs
+============================================================ */
+
+.ai-tabs {
+  display: flex;
+
+  background: var(--bg-panel);
+
+  border-bottom: 1px solid var(--border-color);
+
+  flex-shrink: 0;
+}
+
+.ai-tabs button {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: var(--font-size-md);
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.ai-tabs button:hover {
+  background: var(--bg-hover);
+
+  color: var(--text-primary);
+}
+
+.ai-tabs button.active {
+  color: var(--accent-color);
+
+  font-weight: 600;
+
+  border-bottom: 3px solid var(--accent-color);
+
+  background: var(--bg-primary);
+}
+
+/* ============================================================
+   Content
+============================================================ */
+
+.ai-panel-content {
+  flex: 1;
+
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--bg-primary);
+}
+
+/* ============================================================
+   Edit Workspace
+============================================================ */
+
+.edit-workspace {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+/* ============================================================
+   Edit Form
+============================================================ */
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-3);
+
+  padding: var(--space-4);
+
+  background: var(--bg-panel);
+
+  border-bottom: 1px solid var(--border-color);
+}
+
+.edit-form h3 {
+  margin: 0;
+
+  font-size: var(--font-size-md);
+
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   Textarea
+============================================================ */
+
+.edit-form textarea {
+  width: 100%;
+
+  min-height: 120px;
+
+  padding: 12px;
+
+  resize: vertical;
+
+  box-sizing: border-box;
+
+  background: var(--bg-input);
+
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius-sm);
+
+  font-family: inherit;
+
+  line-height: 1.6;
+
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.edit-form textarea:focus {
+  border-color: var(--accent-color);
+
+  outline: none;
+}
+
+/* ============================================================
+   Button
+============================================================ */
+
+.edit-form button {
+  width: 100%;
+
+  padding: 12px;
+
+  border-radius: var(--radius-sm);
+
+  font-weight: 600;
+}
+
+/* ============================================================
+   Empty State
+============================================================ */
+
+.ai-empty {
+  display: flex;
+
+  flex: 1;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--space-6);
+
+  color: var(--text-secondary);
+
+  text-align: center;
+}
+
+/* ============================================================
+   Responsive
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .ai-panel-header {
+    min-height: 44px;
+
+    padding: 0 var(--space-3);
+  }
+
+  .ai-tabs button {
+    padding: 10px;
+  }
+
+  .edit-form {
+    padding: var(--space-3);
+  }
+
+}

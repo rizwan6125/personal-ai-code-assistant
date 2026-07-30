@@ -1,0 +1,97 @@
+.quick-open-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding-top: 80px;
+
+  z-index: 2000;
+}
+
+.quick-open {
+  width: min(700px, 90vw);
+
+  background: var(--panel-background, #1e1e1e);
+
+  border: 1px solid var(--border-color, #3c3c3c);
+
+  border-radius: 10px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.quick-open-search {
+  width: 100%;
+
+  padding: 14px 16px;
+
+  font-size: 15px;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: inherit;
+
+  border-bottom: 1px solid var(--border-color, #3c3c3c);
+
+  box-sizing: border-box;
+}
+
+.quick-open-list {
+  max-height: 420px;
+
+  overflow-y: auto;
+}
+
+.quick-open-item {
+  padding: 10px 16px;
+
+  cursor: pointer;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  transition:
+    background 0.15s ease;
+}
+
+.quick-open-item:hover,
+.quick-open-item.selected {
+  background: var(--accent-color, #0e639c);
+
+  color: white;
+}
+
+.quick-open-name {
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+.quick-open-path {
+  font-size: 12px;
+
+  opacity: 0.75;
+
+  word-break: break-all;
+}
+
+.quick-open-empty {
+  padding: 28px;
+
+  text-align: center;
+
+  opacity: 0.7;
+
+  font-size: 14px;
+}

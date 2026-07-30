@@ -4,6 +4,7 @@ import type {
   RetrievalResult,
 } from "@personal-ai/shared";
 
+import { repositoryContextBuilder } from "../analysis/RepositoryContextBuilder";
 import { projectStore } from "../indexing";
 
 import { ContextBuilder } from "./ContextBuilder";
@@ -15,22 +16,22 @@ import { QueryAnalyzer } from "./QueryAnalyzer";
  */
 export class RetrievalService {
   /**
-   * Analyzes the user's query.
+   * Shared services.
    */
   private readonly queryAnalyzer =
     new QueryAnalyzer();
 
-  /**
-   * Hybrid keyword + semantic retriever.
-   */
   private readonly hybridRetriever =
     new HybridRetriever();
 
-  /**
-   * Builds the final LLM context.
-   */
   private readonly contextBuilder =
     new ContextBuilder();
+
+  /**
+   * Repository intelligence.
+   */
+  private readonly repositoryContextBuilder =
+    repositoryContextBuilder;
 
   /**
    * Retrieves relevant files and builds an LLM-ready context.
@@ -42,8 +43,11 @@ export class RetrievalService {
     const startedAt =
       performance.now();
 
-    const keywords =
+    const analysis =
       this.queryAnalyzer.analyze(query);
+
+    const keywords =
+      analysis.keywords;
 
     const projects =
       projectStore.getProjects();
@@ -84,6 +88,17 @@ export class RetrievalService {
       };
     }
 
+    /**
+     * Repository-level context.
+     */
+    const repositoryContext =
+      this.repositoryContextBuilder.build(
+        query
+      );
+
+    /**
+     * File retrieval.
+     */
     const retrievedFiles =
       await this.hybridRetriever.retrieve(
         index,
@@ -92,41 +107,57 @@ export class RetrievalService {
         limit
       );
 
+    /**
+     * Build source-code context.
+     */
     const {
       context,
-      characterCount,
     } =
       await this.contextBuilder.build(
         retrievedFiles
       );
 
-    const durationMs =
-      performance.now() -
-      startedAt;
+    /**
+     * Merge repository context with
+     * source-code context.
+     *
+     * Later this will move into the
+     * PromptBuilder.
+     */
+    const finalContext = `
+Repository Overview
+
+${repositoryContext.architecture}
+
+------------------------------
+
+${context}
+`;
 
     return {
       files: retrievedFiles,
-      context,
+      context: finalContext,
       keywords,
       statistics: {
         fileCount:
           retrievedFiles.length,
-        characterCount,
-        durationMs,
+        characterCount:
+          finalContext.length,
+        durationMs:
+          performance.now() -
+          startedAt,
       },
     };
   }
 
   /**
-   * Clears retrieval state.
+   * Reserved for future caching.
    */
-  invalidate(): void {
-    // Reserved for future caching.
-  }
+  invalidate(): void {}
 }
 
 /**
- * Shared singleton instance.
+ * Shared singleton.
  */
 export const retrievalService =
   new RetrievalService();

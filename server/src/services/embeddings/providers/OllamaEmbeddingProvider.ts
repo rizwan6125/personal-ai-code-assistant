@@ -30,6 +30,15 @@ export class OllamaEmbeddingProvider
   "Embedding request length:",
   text.length
 );
+
+console.log("========== REQUEST ==========");
+console.log("Length:", text.length);
+console.log(
+  "Preview:",
+  JSON.stringify(text.substring(0, 100))
+);
+console.log("=============================");
+
         const response = await fetch(
         `${EMBEDDING_CONFIG.BASE_URL}/api/embed`,
         {

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { scanDirectory } from "../services/scanner";
+import { projectIndexer } from "../services/indexing/ProjectIndexer";
 
 const router = Router();
 
@@ -20,9 +20,11 @@ router.post("/", async (req, res) => {
       });
     }
 
-    const tree = await scanDirectory(path);
+    // Index the project instead of only scanning it
+    const result = await projectIndexer.indexProject(path);
 
-    res.json(tree);
+    // Return the tree to the frontend
+    res.json(result.tree);
   } catch (error) {
     console.error(error);
 

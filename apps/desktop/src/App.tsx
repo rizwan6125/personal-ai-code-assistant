@@ -1,220 +1,515 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Explorer from "./components/Explorer/Explorer";
-import FileViewer from "./components/Editor/FileViewer";
-import SearchBar from "./components/Search/SearchBar";
-import SearchResults from "./components/Search/SearchResults";
-import AIChat from "./components/AI/AIChat";
+import EditorWorkspace from "./components/Editor/EditorWorkspace";
+import AIPanel from "./components/AI/AIPanel";
+import ConfirmDialog from "./components/Common/ConfirmDialog";
+
+import AppHeader from "./components/App/AppHeader";
+import AppToolbar from "./components/App/AppToolbar";
+import SearchPanel from "./components/App/SearchPanel";
+import StatusBar from "./components/App/StatusBar";
+
+import CommandPalette from "./components/CommandPalette/CommandPalette";
+
 import IDELayout from "./layouts/IDELayout";
 
-import {
-  readFile,
-  scanProject,
-  indexProject,
-  searchFiles,
-} from "./services/api";
+import { useWorkspace } from "./hooks/useWorkspace";
+import { useEditor } from "./hooks/useEditor";
+import { useTheme } from "./context/ThemeContext";
 
-import { FileType } from "@personal-ai/shared";
-import type {
-  FileNode,
-  SearchResult,
-} from "@personal-ai/shared";
+import { useSearch } from "./hooks/useSearch";
+import { useFileActions } from "./hooks/useFileActions";
+import { useGlobalShortcuts } from "./hooks/useGlobalShortcuts";
+import { useAppCommands } from "./hooks/useAppCommands";
+import { useCommandPalette } from "./hooks/useCommandPalette";
+
+import QuickOpen from "./components/QuickOpen/QuickOpen";
+import { useQuickOpen } from "./hooks/useQuickOpen";
+
+import BottomPanel from "./components/BottomPanel/BottomPanel";
+
+import { useDiagnostics } from "./hooks/useDiagnostics";
+
+import { useEditorNavigation } from "./hooks/useEditorNavigation";
+
+import { findFileNode } from "./utils/findFileNode";
+
+import {
+  setDefinitionHandler,
+  clearDefinitionHandler,
+} from "./editor/events";
+
+import { LanguageServiceManager } from "./editor/LanguageServiceManager";
 
 import "./App.css";
 
 function App() {
-  const [projectPath, setProjectPath] = useState("");
+  const { theme, toggleTheme } =
+    useTheme();
 
-  const [tree, setTree] = useState<FileNode | null>(
+  const {
+    open: commandPaletteOpen,
+    setOpen: setCommandPaletteOpen,
+  } = useCommandPalette();
+
+  const {
+    projectPath,
+    setProjectPath,
+    tree,
+    loading,
+    status,
+    error,
+    scan,
+    setStatus,
+    setError,
+  } = useWorkspace();
+
+  const {
+  tabs,
+  activeTabIndex,
+  openTab,
+  closeTab,
+  selectTab,
+  selectFile,
+  setContent,
+  getContent,
+  applyContent,
+  markSaved,
+  clearTabs,
+} = useEditor();
+
+  const selectedFile =
+    activeTabIndex >= 0
+      ? tabs[activeTabIndex].file
+      : null;
+
+  const fileContent =
+    activeTabIndex >= 0
+      ? tabs[activeTabIndex].content
+      : "";
+
+  const {
+    results: searchResults,
+    search: handleSearch,
+    clear: clearSearch,
+  } = useSearch();
+
+  const {
+    openFile: handleFileClick,
+    openSearchResult:
+      handleSearchResultClick,
+    saveCurrentFile,
+    applyPreview:
+      handleApplyPreview,
+  } = useFileActions({
+    selectedFile,
+    getContent,
+    markSaved,
+    openTab,
+    applyContent,
+    setStatus,
+    setError,
+  });
+
+  const quickOpen = useQuickOpen({
+    tree,
+    onOpen: handleFileClick,
+  });
+
+  const [
+    confirmOpen,
+    setConfirmOpen,
+  ] = useState(false);
+
+  const [
+    pendingCloseTab,
+    setPendingCloseTab,
+  ] = useState<number | null>(
     null
   );
 
-  const [selectedFile, setSelectedFile] =
-    useState<FileNode | null>(null);
+async function handleScan() {
+  await scan();
 
-  const [fileContent, setFileContent] =
-    useState("");
+  clearTabs();
 
-  const [searchResults, setSearchResults] =
-    useState<SearchResult[]>([]);
+  clearSearch();
 
-  const [loading, setLoading] =
-    useState(false);
+  quickOpen.setOpen(false);
+}
 
-  const [status, setStatus] =
-    useState("Ready");
+function handleCloseTab(index: number) {
+  const tab = tabs[index];
 
-  const [error, setError] = useState("");
-
-  async function handleScan() {
-  console.log("Scanning project:", projectPath);
-
-  if (!projectPath.trim()) return;
-
-    try {
-      setLoading(true);
-      setError("");
-
-      setStatus("Scanning project...");
-
-      const tree = await scanProject(projectPath);
-
-      setStatus("Indexing project...");
-
-      await indexProject(projectPath);
-
-      setTree(tree);
-
-      setStatus("AI Ready ✅");
-
-      // Reset editor
-      setSelectedFile(null);
-      setFileContent("");
-
-      // Clear previous search results
-      setSearchResults([]);
-    } catch (err) {
-      console.error(err);
-
-      setError("Failed to scan project.");
-      setStatus("Failed");
-    } finally {
-      setLoading(false);
-    }
+  if (!tab) {
+    return;
   }
 
-  async function handleFileClick(
-    node: FileNode
-  ) {
-    try {
-      const result = await readFile(node.path);
-
-      setSelectedFile(node);
-      setFileContent(result.content);
-    } catch (err) {
-      console.error(err);
-    }
+  if (!tab.dirty) {
+    closeTab(index);
+    return;
   }
 
-  async function handleSearch(query: string) {
-    if (!query.trim()) {
-      setSearchResults([]);
+  setPendingCloseTab(index);
+  setConfirmOpen(true);
+}
+
+async function handleSaveAndClose() {
+  const saved = await saveCurrentFile();
+
+  if (saved && pendingCloseTab !== null) {
+    closeTab(pendingCloseTab);
+  }
+
+  setPendingCloseTab(null);
+  setConfirmOpen(false);
+}
+
+function handleDiscardAndClose() {
+  if (pendingCloseTab !== null) {
+    closeTab(pendingCloseTab);
+  }
+
+  setPendingCloseTab(null);
+  setConfirmOpen(false);
+}
+
+function handleCancelClose() {
+  setPendingCloseTab(null);
+  setConfirmOpen(false);
+}
+
+useGlobalShortcuts({
+  onSave: () => {
+    void saveCurrentFile();
+  },
+
+  onQuickOpen: () => {
+  setCommandPaletteOpen(false);
+  quickOpen.setOpen(true);
+},
+
+onCommandPalette: () => {
+  quickOpen.setOpen(false);
+  setCommandPaletteOpen(true);
+},
+
+  onEscape: () => {
+  if (quickOpen.open) {
+    quickOpen.setOpen(false);
+    return;
+  }
+
+  if (commandPaletteOpen) {
+    setCommandPaletteOpen(false);
+  }
+},
+});
+
+const {
+  diagnostics,
+  updateDiagnostics,
+} = useDiagnostics();
+
+const navigation = useEditorNavigation();
+
+useEffect(() => {
+  console.log("====================================");
+  console.log("APP projectPath:", projectPath);
+  console.log("====================================");
+
+  LanguageServiceManager.getInstance().configure({
+    projectPath,
+  });
+}, [projectPath]);
+
+useEffect(() => {
+  setDefinitionHandler(async (definition) => {
+
+    console.log("================================");
+console.log("APP HANDLER");
+console.log(definition);
+console.log("================================");
+
+    if (!tree) {
       return;
     }
 
-    try {
-      const results = await searchFiles(query);
+console.log("================================");
+console.log("Definition:", definition);
+console.log("relativePath:", definition.relativePath);
 
-      setSearchResults(results);
-    } catch (err) {
-      console.error(err);
+    const node = findFileNode(
+      tree,
+      definition.relativePath
+    );
+
+console.log("Found node:", node);
+console.log("================================");
+
+    if (!node) {
+      return;
     }
-  }
 
-  /**
-   * Opens a file selected from the search results.
-   */
-  async function handleSearchResultClick(
-    result: SearchResult
-  ) {
-    try {
-      const response = await readFile(result.path);
+    const existingTab = tabs.find(
+      (tab) =>
+        tab.file.relativePath ===
+        node.relativePath
+    );
 
-      const node: FileNode = {
-        name: result.name,
-        path: result.path,
-        relativePath: result.relativePath,
-        type: FileType.FILE,
-      };
+    
+    if (!existingTab) {
 
-      setSelectedFile(node);
-      setFileContent(response.content);
-    } catch (err) {
-      console.error(err);
+      console.log("OPENING FILE");
+      await handleFileClick(node);
+
+      console.log("After handleFileClick()");
+
+console.log("active:", activeTabIndex);
+    } else {
+
+      console.log("SELECT TAB");
+      selectFile(existingTab.file.path);
     }
-  }
 
-  console.log("App projectPath:", projectPath);
+    await navigation.waitForEditor(
+      node.relativePath
+    );
 
-  return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Personal AI Code Assistant</h1>
-      </header>
+    console.log("MOVE CURSOR");
+    navigation.goToOffset({
+      filePath: node.relativePath,
+      offset: definition.textSpan.start,
+    });
+  });
 
-      <div className="app-toolbar">
-        <input
-          type="text"
-          placeholder="Enter project path..."
-          value={projectPath}
-          onChange={(e) =>
-            setProjectPath(e.target.value)
-          }
-        />
+  return () => {
+    clearDefinitionHandler();
+  };
+}, [
+  tree,
+  navigation,
+  tabs,
+  activeTabIndex,
+  handleFileClick,
+  selectFile,
+]);
 
-        <button
-          onClick={handleScan}
-          disabled={loading}
-        >
-          {loading ? "Scanning..." : "Scan"}
-        </button>
-      </div>
+const commands = useAppCommands({
+  activeTabIndex,
 
-      {/* Search */}
-      <div className="search-panel">
-        <SearchBar onSearch={handleSearch} />
+  onSave: () => {
+    void saveCurrentFile();
+  },
 
-        <SearchResults
-          results={searchResults}
-          onSelect={handleSearchResultClick}
-        />
-      </div>
+  onScan: () => {
+    void handleScan();
+  },
 
-      <main className="app-content">
-        {error && <p>{error}</p>}
+  onToggleTheme: toggleTheme,
 
-        {tree && (
-          <IDELayout
-  explorer={
-    <Explorer
-      tree={tree}
-      onFileClick={handleFileClick}
-      selectedFile={selectedFile}
+  onCloseTab: handleCloseTab,
+
+  onReview: () => {
+    console.log("AI Review");
+  },
+
+  onRefactor: () => {
+    console.log("AI Refactor");
+  },
+});
+
+console.log("selectedFile =", selectedFile);
+console.log("selectedFile.path =", selectedFile?.path);
+
+return (
+  <div className="app">
+    <AppHeader
+      theme={theme}
+      onToggleTheme={toggleTheme}
     />
-  }
-  editor={
-    <FileViewer
-      fileName={selectedFile?.name ?? ""}
-      content={fileContent}
+
+    <AppToolbar
+      projectPath={projectPath}
+      loading={loading}
+      onProjectPathChange={
+        setProjectPath
+      }
+      onScan={() => {
+        void handleScan();
+      }}
     />
-  }
-  ai={
-  <AIChat
-    projectPath={projectPath}
-    currentFile={
-      selectedFile
-        ? {
-            path: selectedFile.path,
-            name: selectedFile.name,
-            content: fileContent,
+
+    <SearchPanel
+      results={searchResults}
+      onSearch={handleSearch}
+      onSelect={
+        handleSearchResultClick
+      }
+    />
+
+    <main className="app-content">
+      {error && <p>{error}</p>}
+
+      {tree && (
+        <IDELayout
+          explorer={
+            <Explorer
+              tree={tree}
+              selectedFile={
+                selectedFile
+              }
+              onFileClick={
+                handleFileClick
+              }
+            />
           }
-        : undefined
-    }
+          editor={
+            <EditorWorkspace
+  tabs={tabs}
+  activeTabIndex={activeTabIndex}
+  onSelectTab={selectTab}
+  onCloseTab={handleCloseTab}
+  fileName={selectedFile?.name ?? ""}
+  filePath={selectedFile?.path ?? ""}
+  relativePath={selectedFile?.relativePath ?? ""}
+  content={fileContent}
+  readOnly={false}
+  onContentChange={setContent}
+  onDiagnosticsChange={updateDiagnostics}
+  navigation={navigation}
+  onSave={() => {
+    void saveCurrentFile();
+  }}
+/>
+          }
+          ai={
+            <AIPanel
+              projectPath={
+                projectPath
+              }
+              currentFile={
+                selectedFile
+                  ? {
+                      path:
+                        selectedFile.path,
+                      name:
+                        selectedFile.name,
+                      content:
+                        fileContent,
+                    }
+                  : undefined
+              }
+              onApplyPreview={
+                handleApplyPreview }
+            />
+          }
+
+          bottomPanel={
+  <BottomPanel
+    diagnostics={diagnostics}
+    onSelectDiagnostic={async (
+      diagnostic
+    ) => {
+      const existingTab = tabs.find(
+        (tab) =>
+          tab.file.relativePath ===
+          diagnostic.relativePath
+      );
+
+      if (existingTab) {
+        selectFile(existingTab.file.path);
+
+        navigation.goToLocation({
+          filePath:
+            diagnostic.relativePath,
+          line: diagnostic.line,
+          column: diagnostic.column,
+        });
+
+        return;
+      }
+
+      if (!tree) {
+        return;
+      }
+
+      const node = findFileNode(
+        tree,
+        diagnostic.relativePath
+      );
+
+      if (!node) {
+        return;
+      }
+
+      await handleFileClick(node);
+
+await navigation.waitForEditor(
+  node.relativePath
+);
+
+navigation.goToLocation({
+  filePath: node.relativePath,
+  line: diagnostic.line,
+  column: diagnostic.column,
+});
+    }}
   />
 }
+        />
+      )}
+    </main>
+
+    <StatusBar
+      status={status}
+      theme={theme}
+      selectedFile={
+        selectedFile?.relativePath
+      }
+    />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Unsaved Changes"
+        message="Do you want to save changes before closing this file?"
+        confirmText="Save"
+        destructiveText="Don't Save"
+        cancelText="Cancel"
+        onConfirm={handleSaveAndClose}
+        onDestructive={handleDiscardAndClose}
+        onCancel={handleCancelClose}
+      />
+
+      <QuickOpen
+  open={quickOpen.open}
+  query={quickOpen.query}
+  filtered={quickOpen.filtered}
+  selectedIndex={
+    quickOpen.selectedIndex
+  }
+  onClose={() =>
+    quickOpen.setOpen(false)
+  }
+  onQueryChange={
+    quickOpen.setQuery
+  }
+  onSelectedIndexChange={
+    quickOpen.setSelectedIndex
+  }
+  onExecute={
+    quickOpen.executeSelected
+  }
 />
-        )}
-      </main>
 
-      <footer className="app-statusbar">
-        <span>
-          {selectedFile
-            ? `Opened: ${selectedFile.relativePath}`
-            : status}
-        </span>
-
-        <span>Phase 10.5</span>
-      </footer>
+      <CommandPalette
+        open={commandPaletteOpen}
+        commands={commands}
+        onClose={() =>
+          setCommandPaletteOpen(false)
+        }
+      />
     </div>
   );
 }

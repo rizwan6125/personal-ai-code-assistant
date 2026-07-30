@@ -7,7 +7,10 @@ import {
 
 import {
   vscDarkPlus,
+  prism,
 } from "react-syntax-highlighter/dist/esm/styles/prism";
+
+import { useTheme } from "../../context/ThemeContext";
 
 interface MarkdownMessageProps {
   content: string;
@@ -16,6 +19,8 @@ interface MarkdownMessageProps {
 export default function MarkdownMessage({
   content,
 }: MarkdownMessageProps) {
+  const { theme } = useTheme();
+
   async function copyCode(code: string) {
     try {
       await navigator.clipboard.writeText(code);
@@ -31,16 +36,17 @@ export default function MarkdownMessage({
         code(props) {
           const { children, className } = props;
 
-          const match = /language-(\w+)/.exec(
-            className ?? ""
-          );
+          const match =
+            /language-(\w+)/.exec(
+              className ?? ""
+            );
 
-          const language = match?.[1] ?? "text";
+          const language =
+            match?.[1] ?? "text";
 
-          const code = String(children).replace(
-            /\n$/,
-            ""
-          );
+          const code = String(
+            children
+          ).replace(/\n$/, "");
 
           if (!match) {
             return (
@@ -66,7 +72,11 @@ export default function MarkdownMessage({
 
               <SyntaxHighlighter
                 language={language}
-                style={vscDarkPlus}
+                style={
+                  theme === "dark"
+                    ? vscDarkPlus
+                    : prism
+                }
                 PreTag="div"
               >
                 {code}

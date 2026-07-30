@@ -2,187 +2,262 @@
 
 ## Current Phase
 
-Phase 10 – AI Chat & LLM Integration
+**Phase 13 – Advanced IDE Features**
 
 ---
 
-## Current Goal
+# Current Goal
 
-Build a repository-aware AI chat system that connects the completed Retrieval Service to multiple Large Language Model (LLM) providers, enabling developers to ask questions about an entire software project through an interactive desktop interface.
+Transform the application from a functional AI code assistant into a modern AI-powered IDE by improving developer productivity, navigation, and workflow.
 
----
-
-## Remaining Tasks
-
-### 1. Design LLM Provider Interface
-
-- Create `LLMProvider` interface.
-- Define a common chat API.
-- Standardize request and response models.
-- Support synchronous and streaming responses.
-- Prepare provider abstraction for future AI models.
-
-### 2. Build Provider Factory
-
-- Create `LLMProviderFactory`.
-- Load providers from environment configuration.
-- Support provider switching without code changes.
-- Validate provider configuration.
-
-### 3. Implement AI Providers
-
-- OpenAI Provider.
-- Ollama Provider.
-- LM Studio Provider.
-- OpenRouter Provider.
-- Prepare architecture for Claude and Gemini.
-
-### 4. Build Prompt Builder
-
-- Combine repository context with the user question.
-- Generate repository-aware prompts.
-- Apply context budgeting.
-- Optimize prompts for different AI providers.
-- Preserve relevant code snippets.
-
-### 5. Build Chat Service
-
-- Build chat orchestration service.
-- Connect Retrieval Service to the Prompt Builder.
-- Send prompts through the selected provider.
-- Return AI responses.
-- Prepare for streaming support.
-
-### 6. Desktop Chat Interface
-
-- Build AI Chat panel.
-- Display conversation history.
-- Support streaming responses.
-- Connect frontend with backend chat API.
-- Display retrieval diagnostics (future enhancement).
-
-### 7. Configuration
-
-- Environment-based provider selection.
-- API key management.
-- Local model configuration.
-- Shared provider settings.
-- Provider capability configuration.
+The backend architecture is considered feature-complete for the current scope. Development now focuses on frontend IDE capabilities and user experience.
 
 ---
 
-## Definition of Done
+# Remaining Tasks
 
-- Provider interface implemented.
-- Provider factory selects providers dynamically.
-- At least one cloud provider fully functional.
-- At least one local provider fully functional.
-- Retrieval Service connects to the Prompt Builder.
-- Prompt Builder connects to the selected LLM provider.
-- Backend returns repository-aware AI responses.
-- Desktop application supports interactive AI chat.
-- Architecture supports adding future AI providers without modifying existing application logic.
-
----
-
----
-
-# Upcoming Milestones
-
-## Phase 11 – Semantic Intelligence
+## 1. Command Palette 2.0 (Highest Priority)
 
 ### Goal
 
-Enhance repository understanding by introducing semantic search and vector embeddings, enabling the assistant to retrieve relevant code based on meaning rather than only keywords.
+Upgrade the initial Command Palette into a VS Code / Cursor style command system.
 
 ### Planned Features
 
-- Embedding generation.
-- OpenAI embedding provider.
-- Ollama embedding provider.
-- Vector index.
-- Semantic search.
-- Hybrid retrieval (Keyword + Semantic).
-- Similarity ranking.
-- Context reranking.
-- Repository semantic understanding.
+- Keyboard navigation (↑ ↓)
+- Execute command with Enter
+- Close with Escape
+- Fuzzy search
+- Recently used commands
+- Command categories
+- Better filtering
+- Command icons
+- Keyboard shortcut display
 
 ### Definition of Done
 
-The application retrieves repository information using both keyword matching and semantic similarity, providing more accurate AI context while maintaining efficient retrieval performance.
+The Command Palette allows users to execute application commands entirely from the keyboard with fast searching and navigation.
 
 ---
 
-## Phase 12 – AI Agent Features
+## 2. Quick Open (Ctrl + P)
 
 ### Goal
 
-Transform the assistant from a conversational AI into an intelligent development assistant capable of generating and modifying source code safely.
+Open any project file instantly without using the Explorer.
 
 ### Planned Features
 
-- AI code generation.
-- AI code editing.
-- File modification support.
-- Refactoring suggestions.
-- Documentation generation.
-- Unit test generation.
-- Git integration.
-- Patch generation.
-- Code review assistance.
-- Terminal command generation.
+- Search every indexed file
+- Fuzzy filename search
+- Keyboard navigation
+- Open file with Enter
+- Automatic editor focus
+- Recently opened files
 
 ### Definition of Done
 
-The assistant can safely generate, edit, and improve project files while allowing the developer to review and approve all suggested changes before they are applied.
+Users can open any project file using Ctrl + P within a few keystrokes.
 
 ---
 
-## Phase 13 – Desktop Experience
+## 3. AI Conversation System
 
 ### Goal
 
-Create a polished desktop experience that integrates repository exploration, AI conversations, and code editing into a unified development environment.
+Improve the AI experience by supporting persistent conversations.
 
 ### Planned Features
 
-- AI Chat interface.
-- Conversation history.
-- Monaco Editor integration.
-- Syntax highlighting.
-- Split editor layout.
-- Streaming AI responses.
-- Model selector.
-- Theme support.
-- Settings management.
-- Keyboard shortcuts.
-- Performance optimization.
+- Conversation history
+- Conversation list
+- Continue previous sessions
+- Streaming responses
+- Conversation titles
+- Context reuse
+- Message persistence
 
 ### Definition of Done
 
-The desktop application provides a professional IDE-like experience with integrated AI assistance, repository navigation, and responsive user interactions.
+Developers can continue previous AI conversations without losing project context.
 
 ---
 
-## Phase 14 – Production Ready
+## 4. Git Integration
 
 ### Goal
 
-Prepare the application for public release by improving reliability, extensibility, performance, and deployment.
+Integrate Git directly into the IDE.
 
 ### Planned Features
 
-- Plugin system foundation.
-- Comprehensive error handling.
-- Performance optimization.
-- Logging and diagnostics.
-- Application settings persistence.
-- Automatic update preparation.
-- Installer generation.
-- Packaging improvements.
-- Documentation completion.
-- Production testing.
+- Repository detection
+- Current branch display
+- Commit changes
+- Push
+- Pull
+- Branch switching
+- File diff viewer
+- Git status indicators
 
 ### Definition of Done
 
-The application is stable, maintainable, well-documented, production-ready, and can be distributed as a complete desktop AI development assistant with support for future extensions.
+Basic Git workflows can be completed without leaving the application.
+
+---
+
+## 5. Integrated Terminal
+
+### Goal
+
+Provide an embedded development terminal.
+
+### Planned Features
+
+- Embedded terminal
+- Multiple terminals
+- Working directory synchronization
+- Theme support
+- Command history
+
+### Definition of Done
+
+Developers can execute project commands directly inside the application.
+
+---
+
+## 6. Problems & Diagnostics
+
+### Goal
+
+Provide IDE diagnostics similar to VS Code.
+
+### Planned Features
+
+- TypeScript errors
+- Build errors
+- Lint warnings
+- File diagnostics
+- Click-to-navigate errors
+
+### Definition of Done
+
+Developers can identify and navigate project issues directly from the IDE.
+
+---
+
+# Current Architecture Status
+
+## Backend
+
+### Completed
+
+- Dependency Injection architecture
+- Assistant API
+- Chat Service
+- Context Service
+- Retrieval Service
+- Semantic Retrieval foundation
+- Prompt Builder
+- Provider Factory
+- Ollama integration
+- OpenAI-ready architecture
+- Integration testing
+
+Backend development is considered stable and ready for feature expansion.
+
+---
+
+## Frontend
+
+### Completed
+
+### Workspace
+
+- Explorer
+- Search
+- Multi-tab editor
+- Breadcrumb navigation
+- Theme system
+- Status bar
+
+### AI
+
+- AI editing panel
+- AI request pipeline
+- Preview workflow
+
+### Architecture
+
+- Modular App components
+- Custom React hooks
+- Command system
+- Global keyboard shortcuts
+- Confirm dialog
+- Reusable layout components
+
+---
+
+# Definition of Done
+
+The next milestone will be considered complete when:
+
+- Command Palette behaves like VS Code.
+- Quick Open is fully functional.
+- AI conversations are persistent.
+- Git integration supports common workflows.
+- Integrated terminal is operational.
+- Problems panel displays diagnostics.
+- Overall IDE workflow feels comparable to modern AI-powered editors.
+
+---
+
+# Future Milestones
+
+## Phase 14 – Intelligent Development Environment
+
+Focus areas:
+
+- AI code review
+- AI refactoring
+- AI explanation
+- AI test generation
+- AI documentation generation
+- Workspace intelligence
+- Project memory
+
+---
+
+## Phase 15 – Production Ready
+
+Focus areas:
+
+- Plugin architecture
+- Workspace persistence
+- SQLite integration
+- Tree-sitter integration
+- Vector database
+- Performance optimisation
+- Logging
+- Diagnostics
+- Installer generation
+- Packaging
+- Documentation
+- Public release preparation
+
+---
+
+# Immediate Next Task
+
+**Implement Command Palette 2.0**
+
+Development order:
+
+1. Keyboard navigation
+2. Enter to execute
+3. Escape handling
+4. Fuzzy search
+5. Recent commands
+6. Command categories
+
+This feature will become the foundation for many future IDE capabilities, including Quick Open, Git commands, workspace actions, and AI commands.

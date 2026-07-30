@@ -1,7 +1,24 @@
 import { promises as fs } from "fs";
 
-export async function readFile(filePath: string): Promise<string> {
-  const content = await fs.readFile(filePath, "utf-8");
+/**
+ * Read a UTF-8 text file.
+ */
+export async function readFile(
+  filePath: string
+): Promise<string> {
+  return fs.readFile(filePath, "utf-8");
+}
 
-  return content;
+/**
+ * Write a UTF-8 text file.
+ */
+export async function writeFile(
+  filePath: string,
+  content: string
+): Promise<void> {
+  await fs.writeFile(
+    filePath,
+    content,
+    "utf-8"
+  );
 }

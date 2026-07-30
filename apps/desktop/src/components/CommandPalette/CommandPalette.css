@@ -1,0 +1,124 @@
+.command-overlay {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding-top: 10vh;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  backdrop-filter: blur(6px);
+
+  z-index: 5000;
+}
+
+.command-palette {
+  width: 700px;
+  max-width: 92vw;
+
+  display: flex;
+  flex-direction: column;
+
+  background: var(--bg-panel);
+
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-lg);
+
+  overflow: hidden;
+}
+
+.command-search {
+  width: 100%;
+
+  padding: 16px 20px;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: var(--text-primary);
+
+  font-size: 16px;
+
+  border-bottom: 1px solid var(--border-color);
+}
+
+.command-list {
+  max-height: 450px;
+
+  overflow-y: auto;
+}
+
+.command-item {
+  width: 100%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 14px 18px;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+
+  color: inherit;
+
+  text-align: left;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+
+  outline: none;
+}
+
+.command-item:hover,
+.command-item.selected {
+  background: var(--bg-hover);
+}
+
+.command-item:active {
+  transform: scale(0.995);
+}
+
+.command-item-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.command-title {
+  font-weight: 600;
+}
+
+.command-description {
+  margin-top: 4px;
+
+  font-size: 13px;
+
+  color: var(--text-secondary);
+}
+
+.command-shortcut {
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  white-space: nowrap;
+}
+
+.command-empty {
+  padding: 30px;
+
+  text-align: center;
+
+  color: var(--text-secondary);
+}

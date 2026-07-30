@@ -1,0 +1,112 @@
+/* ==========================================================
+   Search Results
+========================================================== */
+
+.search-results {
+  margin-top: 12px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  max-height: 320px;
+
+  overflow-y: auto;
+
+  padding-right: 4px;
+
+  scrollbar-width: thin;
+}
+
+/* ==========================================================
+   Scrollbar
+========================================================== */
+
+.search-results::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-results::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.search-results::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* ==========================================================
+   Search Result Card
+========================================================== */
+
+.search-result {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding: 10px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: var(--bg-panel);
+
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .15s ease;
+}
+
+.search-result:hover {
+  background: var(--bg-secondary);
+
+  border-color: var(--border-color);
+
+  transform: translateX(2px);
+}
+
+.search-result:active {
+  transform: scale(.99);
+}
+
+/* ==========================================================
+   File Name
+========================================================== */
+
+.search-name {
+  font-size: 14px;
+
+  font-weight: 600;
+
+  color: var(--text-primary);
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================
+   File Path
+========================================================== */
+
+.search-path {
+  font-size: 12px;
+
+  color: var(--text-secondary);
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}

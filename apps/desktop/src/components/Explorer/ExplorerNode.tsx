@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 
-import type { FileNode } from "../../types/FileNode";
+import type { FileNode } from "@personal-ai/shared";
+
+import FileIcon from "../Common/FileIcon";
 
 import "./Explorer.css";
 
@@ -14,7 +16,7 @@ interface ExplorerNodeProps {
   onToggleFolder: (relativePath: string) => void;
 }
 
-function ExplorerNode({
+export default function ExplorerNode({
   node,
   level,
   onFileClick,
@@ -22,18 +24,14 @@ function ExplorerNode({
   expandedFolders,
   onToggleFolder,
 }: ExplorerNodeProps) {
-  const isDirectory = node.type === "directory";
-
-  // Expansion state is based on relativePath
-  const expanded = expandedFolders.has(node.relativePath);
-
-  // Selected file is identified by absolute path
-  const isSelected = selectedFile?.path === node.path;
-
-  // Reference to this explorer row
   const rowRef = useRef<HTMLDivElement>(null);
 
-  // Automatically scroll selected file into view
+  const isDirectory = node.type === "directory";
+
+  const expanded = expandedFolders.has(node.relativePath);
+
+  const isSelected = selectedFile?.path === node.path;
+
   useEffect(() => {
     if (isSelected) {
       rowRef.current?.scrollIntoView({
@@ -46,30 +44,45 @@ function ExplorerNode({
   function handleClick() {
     if (isDirectory) {
       onToggleFolder(node.relativePath);
-    } else {
-      onFileClick(node);
+      return;
+    }
+
+    onFileClick(node);
+  }
+
+  function handleKeyDown(
+    event: React.KeyboardEvent<HTMLDivElement>
+  ) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleClick();
     }
   }
 
   return (
-    <div>
+    <>
       <div
         ref={rowRef}
         className={`explorer-row ${isSelected ? "selected" : ""}`}
         style={{ paddingLeft: `${level * 18}px` }}
+        role="treeitem"
+        tabIndex={0}
+        aria-expanded={isDirectory ? expanded : undefined}
+        aria-selected={isSelected}
         onClick={handleClick}
+        onKeyDown={handleKeyDown}
       >
         <span className="explorer-arrow">
           {isDirectory ? (expanded ? "▼" : "▶") : ""}
         </span>
 
-        <span className="explorer-icon">
-          {isDirectory ? (expanded ? "📂" : "📁") : "📄"}
-        </span>
+        <div className="explorer-node-label">
+          <FileIcon file={node} size={16} />
 
-        <span className="explorer-name">
-          {node.name}
-        </span>
+          <span className="explorer-name">
+            {node.name}
+          </span>
+        </div>
       </div>
 
       {expanded &&
@@ -84,8 +97,6 @@ function ExplorerNode({
             onToggleFolder={onToggleFolder}
           />
         ))}
-    </div>
+    </>
   );
 }
-
-export default ExplorerNode;

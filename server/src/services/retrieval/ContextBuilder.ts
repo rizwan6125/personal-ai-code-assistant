@@ -15,42 +15,48 @@ export interface BuildContextResult {
    * Total characters included.
    */
   characterCount: number;
+
+  /**
+   * Files successfully included.
+   */
+  includedFiles: number;
 }
 
 /**
- * Builds an LLM-ready context from retrieved files.
- *
- * Responsibilities:
- *  - Read project files
- *  - Truncate large files
- *  - Respect the overall prompt budget
- *  - Format code blocks for the LLM
+ * Builds an LLM-ready context.
  */
 export class ContextBuilder {
   constructor(
     /**
-     * Maximum characters read from a single file.
+     * Maximum characters read
+     * from a single file.
      */
     private readonly maxCharactersPerFile = 4_000,
 
     /**
-     * Maximum total context sent to the LLM.
+     * Maximum total prompt size.
      */
     private readonly maxTotalCharacters = 100_000
   ) {}
 
   /**
-   * Builds formatted context.
+   * Build context.
    */
   async build(
     files: IndexedFile[]
   ): Promise<BuildContextResult> {
     const sections: string[] = [];
+
     let totalCharacters = 0;
+    let includedFiles = 0;
 
     for (const file of files) {
       const content =
         await this.readFileContent(file);
+
+      if (!content) {
+        continue;
+      }
 
       const section =
         this.formatSection(
@@ -58,57 +64,71 @@ export class ContextBuilder {
           content
         );
 
-      // Respect prompt budget.
       if (
-        totalCharacters + section.length >
+        totalCharacters +
+          section.length >
         this.maxTotalCharacters
       ) {
         break;
       }
 
       sections.push(section);
-      totalCharacters += section.length;
+
+      totalCharacters +=
+        section.length;
+
+      includedFiles++;
     }
 
-    const context = sections.join(
-      "\n\n----------------------------------------\n\n"
-    );
-
     return {
-      context,
-      characterCount: totalCharacters,
+      context: sections.join(
+        "\n\n----------------------------------------\n\n"
+      ),
+      characterCount:
+        totalCharacters,
+      includedFiles,
     };
   }
 
   /**
-   * Reads and truncates file content.
+   * Read file safely.
    */
   private async readFileContent(
     file: IndexedFile
-  ): Promise<string> {
-    const content = await readFile(
-      file.path,
-      "utf8"
-    );
+  ): Promise<string | null> {
+    try {
+      const content =
+        await readFile(
+          file.path,
+          "utf8"
+        );
 
-    if (
-      content.length <=
-      this.maxCharactersPerFile
-    ) {
-      return content;
-    }
-
-    return (
-      content.slice(
-        0,
+      if (
+        content.length <=
         this.maxCharactersPerFile
-      ) +
-      "\n\n... [File truncated]"
-    );
+      ) {
+        return content;
+      }
+
+      return (
+        content.slice(
+          0,
+          this.maxCharactersPerFile
+        ) +
+        "\n\n... [File truncated]"
+      );
+    } catch (error) {
+      console.warn(
+        `Failed to read ${file.relativePath}:`,
+        error
+      );
+
+      return null;
+    }
   }
 
   /**
-   * Formats a file for the LLM.
+   * Format one file.
    */
   private formatSection(
     file: IndexedFile,
@@ -116,6 +136,7 @@ export class ContextBuilder {
   ): string {
     return [
       `File: ${file.relativePath}`,
+      `Extension: ${file.extension}`,
       "",
       "```" + file.extension,
       content,
@@ -123,3 +144,9 @@ export class ContextBuilder {
     ].join("\n");
   }
 }
+
+/**
+ * Shared singleton.
+ */
+export const contextBuilder =
+  new ContextBuilder();

@@ -17,16 +17,6 @@ export async function buildFileContext(
   // Read file contents
   const content = await fs.readFile(file.path, "utf-8");
 
-  console.log("=================================");
-console.log("Reading:", file.relativePath);
-console.log("File Path:", file.path);
-console.log("Content Length:", content.length);
-console.log(
-  "First 100 chars:",
-  JSON.stringify(content.substring(0, 100))
-);
-console.log("=================================");
-
   // Detect programming language
   const language = detectLanguage(file.extension);
 

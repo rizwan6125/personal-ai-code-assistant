@@ -1,53 +1,198 @@
+/* ============================================================
+   Explorer
+   Personal AI Code Assistant
+============================================================ */
+
 .explorer {
+  display: flex;
+  flex-direction: column;
+
   width: 100%;
-  font-family: "Segoe UI", sans-serif;
-  font-size: 14px;
-  color: #d4d4d4;
+  height: 100%;
+
+  overflow: auto;
+
+  background: var(--bg-panel);
+  color: var(--text-primary);
+
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
 }
+
+/* ============================================================
+   Scrollbar
+============================================================ */
+
+.explorer::-webkit-scrollbar {
+  width: 10px;
+}
+
+.explorer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.explorer::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.explorer::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* ============================================================
+   Explorer Row
+============================================================ */
 
 .explorer-row {
   display: flex;
   align-items: center;
-  height: 28px;
+
+  width: 100%;
+  min-height: 30px;
+
+  padding-right: var(--space-3);
+
   cursor: pointer;
   user-select: none;
+
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .explorer-row:hover {
-  background-color: #2a2d2e;
+  background: var(--bg-hover);
 }
 
+/* ============================================================
+   Selected Item
+============================================================ */
+
 .explorer-row.selected {
-  background-color: #094771;
+  background: var(--accent-color);
   color: #ffffff;
 }
 
 .explorer-row.selected:hover {
-  background-color: #094771;
+  background: var(--accent-hover);
 }
+
+/* Make arrow and icon inherit selected colour */
+
+.explorer-row.selected .explorer-arrow,
+.explorer-row.selected .explorer-icon,
+.explorer-row.selected .explorer-name {
+  color: inherit;
+}
+
+/* ============================================================
+   Arrow
+============================================================ */
 
 .explorer-arrow {
   width: 18px;
+
+  flex-shrink: 0;
+
   text-align: center;
-  color: #c5c5c5;
+
+  color: var(--text-secondary);
+
   font-size: 11px;
+
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-fast);
 }
+
+/* ============================================================
+   File / Folder Icon
+============================================================ */
 
 .explorer-icon {
-  width: 20px;
+  width: 22px;
+
+  flex-shrink: 0;
+
   text-align: center;
+
+  font-size: 15px;
 }
 
+/* ============================================================
+   File Name
+============================================================ */
+
 .explorer-name {
-  margin-left: 6px;
+  flex: 1;
+
+  margin-left: var(--space-2);
+
   overflow: hidden;
+
   text-overflow: ellipsis;
+
   white-space: nowrap;
 }
 
-.explorer {
-  overflow-y: auto;
+/* ============================================================
+   Focus
+============================================================ */
+
+.explorer-row:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+
+/* ============================================================
+   Empty State
+============================================================ */
+
+.explorer-empty {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
   height: 100%;
+
+  color: var(--text-secondary);
+
+  font-size: var(--font-size-md);
+
+  padding: var(--space-6);
+
+  text-align: center;
+}
+
+/* ============================================================
+   Responsive
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .explorer {
+    font-size: var(--font-size-sm);
+  }
+
+  .explorer-row {
+    min-height: 32px;
+  }
+
+}
+
+.explorer-node-label {
+  display: flex;
+  align-items: center;
+  gap: px;
+
+  flex: 1;
+  min-width: 0;
 }

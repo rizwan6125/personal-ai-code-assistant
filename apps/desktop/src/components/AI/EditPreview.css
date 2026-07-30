@@ -1,0 +1,149 @@
+/* ==========================================================
+   Edit Preview
+========================================================== */
+
+.edit-preview {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  height: 100%;
+
+  padding: 18px;
+
+  background: var(--bg-primary);
+
+  color: var(--text-primary);
+}
+
+/* ==========================================================
+   Heading
+========================================================== */
+
+.edit-preview h3 {
+  margin: 0;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+  color: var(--text-primary);
+}
+
+/* ==========================================================
+   Status Messages
+========================================================== */
+
+.edit-preview.loading,
+.edit-preview.empty {
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  flex: 1;
+
+  color: var(--text-secondary);
+
+  font-style: italic;
+}
+
+.edit-preview.error {
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  flex: 1;
+
+  color: var(--warning-color);
+
+  font-weight: 600;
+}
+
+/* ==========================================================
+   Diff Viewer
+========================================================== */
+
+.edit-preview .diff-viewer {
+  flex: 1;
+
+  overflow: auto;
+
+  border: 1px solid var(--border-color);
+
+  border-radius: 10px;
+
+  background: var(--bg-panel);
+
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================
+   Footer
+========================================================== */
+
+.edit-preview-actions {
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  margin-top: auto;
+}
+
+/* ==========================================================
+   Buttons
+========================================================== */
+
+.edit-preview-actions button {
+  min-width: 110px;
+
+  padding: 10px 16px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-weight: 600;
+
+  transition:
+    background .2s,
+    transform .15s;
+}
+
+.edit-preview-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.edit-preview-actions button:active {
+  transform: scale(.97);
+}
+
+/* Accept */
+
+.edit-preview-actions button:first-child {
+  background: var(--success-color);
+
+  color: white;
+}
+
+.edit-preview-actions button:first-child:hover {
+  opacity: .92;
+}
+
+/* Reject */
+
+.edit-preview-actions button:last-child {
+  background: var(--warning-color);
+
+  color: white;
+}
+
+.edit-preview-actions button:last-child:hover {
+  opacity: .92;
+}

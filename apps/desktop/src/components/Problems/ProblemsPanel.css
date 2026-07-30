@@ -1,0 +1,35 @@
+.problems-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.problem-item {
+  text-align: left;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+}
+
+.problem-item:hover {
+  background: var(--hover-color);
+}
+
+.problem-message {
+  font-weight: 500;
+}
+
+.problem-location {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.problems-empty {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.8;
+}

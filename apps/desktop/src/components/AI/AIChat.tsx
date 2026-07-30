@@ -20,59 +20,124 @@ import "./AIChat.css";
 interface AIChatProps {
   projectPath: string;
   currentFile?: CurrentFileContext;
+  initialPrompt?: string;
 }
 
 export default function AIChat({
   projectPath,
   currentFile,
+  initialPrompt,
 }: AIChatProps) {
-  const [question, setQuestion] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [question, setQuestion] =
+    useState("");
 
-  const [messages, setMessages] = useState<
-    ChatMessage[]
-  >([]);
+  const [loading, setLoading] =
+    useState(false);
+
+  const [messages, setMessages] =
+    useState<ChatMessage[]>([]);
+
+  const [copiedIndex, setCopiedIndex] =
+    useState<number | null>(null);
 
   const abortRef =
-    useRef<AbortController | null>(null);
+    useRef<AbortController | null>(
+      null
+    );
+
+  const inputRef =
+    useRef<HTMLTextAreaElement | null>(
+      null
+    );
 
   const messagesEndRef =
-    useRef<HTMLDivElement | null>(null);
+    useRef<HTMLDivElement | null>(
+      null
+    );
 
-  // Auto scroll whenever messages change
+  const lastPromptRef =
+    useRef<string | undefined>(
+      undefined
+    );
+
+  /**
+   * Auto focus input.
+   */
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  /**
+   * Auto scroll.
+   */
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
     });
   }, [messages]);
 
+  /**
+   * Receive prompt from parent.
+   */
+  useEffect(() => {
+    if (
+      !initialPrompt ||
+      initialPrompt ===
+        lastPromptRef.current
+    ) {
+      return;
+    }
+
+    lastPromptRef.current =
+      initialPrompt;
+
+    setQuestion(initialPrompt);
+  }, [initialPrompt]);
+
+  /**
+   * Automatically send external prompt.
+   */
+  useEffect(() => {
+    if (
+      question &&
+      question === initialPrompt &&
+      !loading
+    ) {
+      void handleSend();
+    }
+  }, [question]);
+
   async function handleSend() {
     if (!question.trim() || loading) {
       return;
     }
 
+    const prompt =
+      question.trim();
+
     const userMessage: ChatMessage = {
       role: "user",
-      content: question.trim(),
+      content: prompt,
     };
 
-    const assistantMessage: ChatMessage = {
-      role: "assistant",
-      content: "",
-    };
+    const assistantMessage: ChatMessage =
+      {
+        role: "assistant",
+        content: "",
+      };
 
-    const conversation: ChatMessage[] = [
+    const conversation = [
       ...messages,
       userMessage,
     ];
 
-    // Show user message immediately
     setMessages([
       ...conversation,
       assistantMessage,
     ]);
 
     setQuestion("");
+
     setLoading(true);
 
     const controller =
@@ -92,11 +157,14 @@ export default function AIChat({
             const updated = [...prev];
 
             const last =
-              updated[updated.length - 1];
+              updated[
+                updated.length - 1
+              ];
 
             if (
               last &&
-              last.role === "assistant"
+              last.role ===
+                "assistant"
             ) {
               updated[
                 updated.length - 1
@@ -114,13 +182,13 @@ export default function AIChat({
       );
     } catch (error) {
       if (
-        error instanceof DOMException &&
-        error.name === "AbortError"
+        !(
+          error instanceof
+            DOMException &&
+          error.name ===
+            "AbortError"
+        )
       ) {
-        console.log(
-          "Generation cancelled."
-        );
-      } else {
         setMessages((prev) => [
           ...prev,
           {
@@ -142,77 +210,166 @@ export default function AIChat({
     abortRef.current?.abort();
   }
 
+  async function handleCopy(
+    index: number,
+    content: string
+  ) {
+    try {
+      await navigator.clipboard.writeText(
+        content
+      );
+
+      setCopiedIndex(index);
+
+      setTimeout(() => {
+        setCopiedIndex(null);
+      }, 2000);
+    } catch {
+      console.error(
+        "Failed to copy message."
+      );
+    }
+  }
+
   return (
     <div className="ai-chat">
       <div className="ai-header">
-        🤖 AI Assistant
+        <span>
+          🤖 AI Assistant
+        </span>
+
+        {loading && (
+          <span className="ai-status">
+            Thinking...
+          </span>
+        )}
       </div>
 
       <div className="ai-messages">
         {messages.length === 0 ? (
           <div className="ai-placeholder">
-            Ask anything about your repository...
+            <h3>
+              👋 Welcome
+            </h3>
+
+            <p>
+              Ask anything
+              about your
+              repository.
+            </p>
+
+            <ul>
+              <li>
+                Explain this
+                file
+              </li>
+
+              <li>
+                Review my
+                architecture
+              </li>
+
+              <li>
+                Find bugs
+              </li>
+
+              <li>
+                Suggest
+                improvements
+              </li>
+
+              <li>
+                Generate unit
+                tests
+              </li>
+            </ul>
           </div>
         ) : (
-          messages.map((message, index) => (
-            <div
-              key={index}
-              className={`ai-message ${message.role}`}
-            >
-              <strong>
-                {message.role === "user"
-                  ? "You"
-                  : "AI"}
-                :
-              </strong>
+          messages.map(
+            (
+              message,
+              index
+            ) => (
+              <div
+                key={index}
+                className={`ai-message ${message.role}`}
+              >
+                <div className="ai-message-header">
+                  <strong>
+                    {message.role ===
+                    "user"
+                      ? "You"
+                      : "AI"}
+                    :
+                  </strong>
 
-              <div>
-                {message.role ===
-                "assistant" ? (
-                  <MarkdownMessage
-                    content={
-                      loading &&
-                      index ===
-                        messages.length - 1
-                        ? `${message.content}▌`
-                        : message.content
-                    }
-                  />
-                ) : (
-                  message.content
-                )}
+                  {message.role ===
+                    "assistant" && (
+                    <button
+                      className="copy-button"
+                      onClick={() =>
+                        void handleCopy(
+                          index,
+                          message.content
+                        )
+                      }
+                    >
+                      {copiedIndex ===
+                      index
+                        ? "✅ Copied"
+                        : "📋 Copy"}
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  {message.role ===
+                  "assistant" ? (
+                    <MarkdownMessage
+                      content={
+                        loading &&
+                        index ===
+                          messages.length -
+                            1
+                          ? `${message.content}▌`
+                          : message.content
+                      }
+                    />
+                  ) : (
+                    message.content
+                  )}
+                </div>
               </div>
-            </div>
-          ))
+            )
+          )
         )}
 
-        {loading && (
-          <div className="ai-placeholder">
-            Generating response...
-          </div>
-        )}
-
-        {/* Auto-scroll anchor */}
-        <div ref={messagesEndRef} />
+        <div
+          ref={messagesEndRef}
+        />
       </div>
 
       <div className="ai-input">
         <textarea
+          ref={inputRef}
           rows={4}
-          placeholder="Ask a question..."
           value={question}
+          placeholder="Ask a question..."
           onChange={(e) =>
-            setQuestion(e.target.value)
+            setQuestion(
+              e.target.value
+            )
           }
           onKeyDown={(e) => {
             if (
-              e.key === "Enter" &&
+              e.key ===
+                "Enter" &&
               !e.shiftKey
             ) {
               e.preventDefault();
 
               if (!loading) {
-                handleSend();
+                void handleSend();
               }
             }
           }}
@@ -220,13 +377,21 @@ export default function AIChat({
         />
 
         {loading ? (
-          <button onClick={handleStop}>
+          <button
+            onClick={
+              handleStop
+            }
+          >
             Stop
           </button>
         ) : (
           <button
-            onClick={handleSend}
-            disabled={!question.trim()}
+            onClick={() =>
+              void handleSend()
+            }
+            disabled={
+              !question.trim()
+            }
           >
             Send
           </button>

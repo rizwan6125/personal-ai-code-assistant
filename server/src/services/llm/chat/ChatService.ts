@@ -7,57 +7,64 @@ import type {
 } from "@personal-ai/shared";
 
 import { llmConfig } from "../../../config";
-import { ContextService } from "../../context";
+
+import {
+  ContextBuilder,
+  contextBuilder,
+} from "../../context/ContextBuilder";
+
+import { llmClient } from "../LLMClient";
 import { LLMProviderFactory } from "../factory";
 import { PromptBuilder } from "../prompt";
 import type { LLMProvider } from "../providers";
 
 export class ChatService {
-  private readonly promptBuilder = new PromptBuilder();
+  constructor(
+    private readonly promptBuilder: PromptBuilder =
+      new PromptBuilder(),
 
-  private readonly contextService = new ContextService();
+    private readonly contextService: ContextBuilder =
+      contextBuilder,
+
+    private readonly client = llmClient,
+
+    private readonly providerFactory =
+      LLMProviderFactory
+  ) {}
 
   async chat(
     request: ChatServiceRequest
   ): Promise<ChatResponse> {
     this.validateRequest(request);
 
-    const context = await this.buildContext(request);
+    const prompt =
+      await this.buildChatPrompt(request);
 
-    const prompt = this.buildPrompt(
-      request,
-      context
-    );
+    if (
+      process.env.NODE_ENV ===
+      "development"
+    ) {
+      console.debug(
+        "Prompt Length:",
+        prompt.length
+      );
+    }
 
-    console.log("\n========== PROMPT DEBUG ==========");
-    console.log("Prompt Length:", prompt.length);
-    console.log(prompt.substring(0, 5000));
-    console.log("========== END PROMPT ==========\n");
-
-    const provider = this.getProvider();
-
-    return this.executeChat(
-      provider,
+    return this.executeLLMRequest(
       prompt
     );
   }
 
-  /**
-   * Stream a chat response.
-   */
   async *stream(
     request: ChatServiceRequest
   ): AsyncGenerator<StreamChunk> {
     this.validateRequest(request);
 
-    const context = await this.buildContext(request);
+    const prompt =
+      await this.buildChatPrompt(request);
 
-    const prompt = this.buildPrompt(
-      request,
-      context
-    );
-
-    const provider = this.getProvider();
+    const provider =
+      this.getProvider();
 
     if (!provider.stream) {
       throw new Error(
@@ -78,12 +85,39 @@ export class ChatService {
   }
 
   /**
-   * Validate the incoming chat request.
+   * Builds the complete prompt
+   * including repository context,
+   * retrieved context and code context.
+   */
+  private async buildChatPrompt(
+    request: ChatServiceRequest
+  ): Promise<string> {
+    const {
+      repositorySummary,
+      retrievedContext,
+      codeContext,
+    } =
+      await this.contextService.build(
+        request
+      );
+
+    return this.buildPrompt(
+      request,
+      repositorySummary,
+      retrievedContext,
+      codeContext
+    );
+  }
+
+  /**
+   * Validates an incoming request.
    */
   private validateRequest(
     request: ChatServiceRequest
   ): void {
-    if (!request.projectPath?.trim()) {
+    if (
+      !request.projectPath?.trim()
+    ) {
       throw new Error(
         "Project path is required."
       );
@@ -112,66 +146,38 @@ export class ChatService {
   }
 
   /**
-   * Build repository-aware AI context.
+   * Builds the final prompt sent to the LLM.
    */
-  private async buildContext(
-    request: ChatServiceRequest
-  ): Promise<AIContext | undefined> {
-    const context =
-      await this.contextService.build(
-        request.projectPath
-      );
-
-    console.log("\n========== CHAT DEBUG ==========");
-    console.log(
-      "Project Path:",
-      request.projectPath
-    );
-    console.log(
-      "Context Exists:",
-      context !== undefined
-    );
-    console.log(
-      "Total Files:",
-      context?.totalFiles ?? 0
-    );
-    console.log(
-      "Messages:",
-      request.messages.length
-    );
-    console.log("================================\n");
-
-    return context;
+  private buildPrompt(
+    request: ChatServiceRequest,
+    context?: AIContext,
+    retrievedContext?: string,
+    codeContext?: string
+  ): string {
+    return this.promptBuilder.build({
+      messages: request.messages,
+      context,
+      retrievedContext,
+      codeContext,
+      currentFile:
+        request.currentFile,
+    });
   }
 
   /**
-   * Build the final prompt sent to the LLM.
-   */
-  private buildPrompt(
-  request: ChatServiceRequest,
-  context?: AIContext
-): string {
-  return this.promptBuilder.build({
-    messages: request.messages,
-    context,
-    currentFile: request.currentFile,
-  });
-}
-
-  /**
-   * Get the configured LLM provider.
+   * Returns the configured provider.
    */
   private getProvider(): LLMProvider {
-    return LLMProviderFactory.create(
+    return this.providerFactory.create(
       llmConfig.provider
     );
   }
 
   /**
-   * Execute the chat request using the selected provider.
+   * Executes a chat request
+   * through the injected client.
    */
-  private executeChat(
-    provider: LLMProvider,
+  private executeLLMRequest(
     prompt: string
   ): Promise<ChatResponse> {
     const chatRequest: ChatRequest = {
@@ -183,6 +189,14 @@ export class ChatService {
       ],
     };
 
-    return provider.chat(chatRequest);
+    return this.client.chat(
+      chatRequest
+    );
   }
 }
+
+/**
+ * Shared singleton.
+ */
+export const chatService =
+  new ChatService();

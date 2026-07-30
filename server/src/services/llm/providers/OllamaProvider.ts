@@ -27,67 +27,73 @@ interface OllamaStreamResponse {
   done: boolean;
 }
 
-export class OllamaProvider implements LLMProvider {
+export class OllamaProvider
+  implements LLMProvider
+{
   /**
    * Provider identifier.
    */
-  public readonly name: LLMProviderType = "ollama";
+  public readonly name: LLMProviderType =
+    "ollama";
 
   /**
    * Provider capabilities.
    */
-  public readonly capabilities: ProviderCapabilities = {
-    streaming: true,
-    vision: false,
-    embeddings: false,
-    functionCalling: false,
-    jsonMode: false,
-    localModel: true,
-  };
+  public readonly capabilities: ProviderCapabilities =
+    {
+      streaming: true,
+      vision: false,
+      embeddings: false,
+      functionCalling: false,
+      jsonMode: false,
+      localModel: true,
+    };
 
   constructor(
-    public readonly config: ProviderConfig
+    public readonly config: ProviderConfig,
+
+    private readonly fetchFn: typeof fetch =
+      fetch
   ) {}
 
   /**
-   * Send a normal (non-streaming) chat request.
+   * Ollama endpoint.
+   */
+  private get endpoint(): string {
+    return `${this.config.baseUrl}/api/chat`;
+  }
+
+  /**
+   * Send a complete chat request.
    */
   async chat(
     request: ChatRequest
   ): Promise<ChatResponse> {
-    const response = await this.createRequest(
-      request,
-      false
-    );
+    const response =
+      await this.createRequest(
+        request,
+        false
+      );
 
     const result =
       (await response.json()) as OllamaChatResponse;
 
-    return {
-      provider: "ollama",
-      model: result.model,
-      message: {
-        role: "assistant",
-        content: result.message.content,
-      },
-      usage: {
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-      },
-    };
+    return this.mapChatResponse(
+      result
+    );
   }
 
   /**
-   * Stream the response from Ollama.
+   * Stream response chunks.
    */
   async *stream(
     request: ChatRequest
   ): AsyncGenerator<StreamChunk> {
-    const response = await this.createRequest(
-      request,
-      true
-    );
+    const response =
+      await this.createRequest(
+        request,
+        true
+      );
 
     if (!response.body) {
       throw new Error(
@@ -95,8 +101,11 @@ export class OllamaProvider implements LLMProvider {
       );
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
+    const reader =
+      response.body.getReader();
+
+    const decoder =
+      new TextDecoder();
 
     let buffer = "";
 
@@ -108,13 +117,18 @@ export class OllamaProvider implements LLMProvider {
         break;
       }
 
-      buffer += decoder.decode(value, {
-        stream: true,
-      });
+      buffer += decoder.decode(
+        value,
+        {
+          stream: true,
+        }
+      );
 
-      const lines = buffer.split("\n");
+      const lines =
+        buffer.split("\n");
 
-      buffer = lines.pop() ?? "";
+      buffer =
+        lines.pop() ?? "";
 
       for (const line of lines) {
         if (!line.trim()) {
@@ -131,7 +145,8 @@ export class OllamaProvider implements LLMProvider {
         }
 
         const content =
-          chunk.message?.content ?? "";
+          chunk.message?.content ??
+          "";
 
         if (!content) {
           continue;
@@ -151,32 +166,36 @@ export class OllamaProvider implements LLMProvider {
   }
 
   /**
-   * Create a request to Ollama.
-   *
-   * Shared by chat() and stream().
+   * Creates the HTTP request.
    */
   private async createRequest(
     request: ChatRequest,
     stream: boolean
   ): Promise<Response> {
-    const response = await fetch(
-      `${this.config.baseUrl}/api/chat`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-        body: JSON.stringify({
-          model: this.config.model,
-          messages:
-            this.toOllamaMessages(
-              request.messages
-            ),
-          stream,
-        }),
-      }
-    );
+    const response =
+      await this.fetchFn(
+        this.endpoint,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          body: JSON.stringify({
+            model:
+              this.config.model,
+
+            messages:
+              this.toOllamaMessages(
+                request.messages
+              ),
+
+            stream,
+          }),
+        }
+      );
 
     if (!response.ok) {
       throw new Error(
@@ -188,8 +207,35 @@ export class OllamaProvider implements LLMProvider {
   }
 
   /**
-   * Convert internal messages into
-   * Ollama's expected format.
+   * Maps Ollama response
+   * into our shared response.
+   */
+  private mapChatResponse(
+    response: OllamaChatResponse
+  ): ChatResponse {
+    return {
+      provider: "ollama",
+
+      model: response.model,
+
+      message: {
+        role: "assistant",
+
+        content:
+          response.message.content,
+      },
+
+      usage: {
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+      },
+    };
+  }
+
+  /**
+   * Converts shared messages
+   * into Ollama format.
    */
   private toOllamaMessages(
     messages: ChatMessage[]

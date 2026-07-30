@@ -1,36 +1,63 @@
 import type { AIContext } from "@personal-ai/shared";
 
-import { projectStore } from "../indexing";
+import { projectStore, type FileIndex } from "../indexing";
 import { buildProjectContext } from "./buildProjectContext";
 
 export class ContextService {
-  async build(
+  /**
+   * Returns the FileIndex for a project.
+   */
+  getFileIndex(
     projectPath?: string
-  ): Promise<AIContext | undefined> {
+  ): FileIndex | undefined {
     if (!projectPath) {
-      console.log("❌ No project path");
       return undefined;
     }
 
-    console.log("Requested:", projectPath);
+    return projectStore.get(projectPath);
+  }
 
-    console.log("\n========== CONTEXT STORE ==========");
-console.log("Store Object:", projectStore);
-console.log("Projects:", projectStore.getProjects());
-console.log("==================================\n");
+  /**
+   * Builds a complete AI context.
+   *
+   * Throws if the project has not been indexed.
+   */
+  async build(
+    projectPath?: string
+  ): Promise<AIContext> {
+    const context =
+      await this.buildRepositorySummary(
+        projectPath
+      );
+
+    if (!context) {
+      throw new Error(
+        `Unable to build context for project: ${projectPath}`
+      );
+    }
+
+    return context;
+  }
+
+  /**
+   * Builds repository context.
+   *
+   * Returns undefined when the project
+   * has not yet been indexed.
+   */
+  async buildRepositorySummary(
+    projectPath?: string
+  ): Promise<AIContext | undefined> {
+    if (!projectPath) {
+      return undefined;
+    }
 
     const fileIndex =
       projectStore.get(projectPath);
 
     if (!fileIndex) {
-      console.log("❌ No FileIndex found");
       return undefined;
     }
-
-    console.log(
-      "Indexed Files:",
-      fileIndex.size()
-    );
 
     return buildProjectContext(
       projectPath,
@@ -38,3 +65,9 @@ console.log("==================================\n");
     );
   }
 }
+
+/**
+ * Shared singleton.
+ */
+export const contextService =
+  new ContextService();

@@ -1,9 +1,89 @@
+/* ==========================================================
+   Search Container
+========================================================== */
+
+.search-container {
+  position: relative;
+  width: 100%;
+}
+
+/* ==========================================================
+   Search Icon
+========================================================== */
+
+.search-icon {
+  position: absolute;
+
+  left: 14px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+
+  color: var(--text-secondary);
+
+  font-size: 14px;
+}
+
+/* ==========================================================
+   Search Input
+========================================================== */
+
 .search-bar {
   width: 100%;
-  padding: 8px 12px;
-  border: none;
-  outline: none;
-  background: #252526;
-  color: white;
+
+  padding: 11px 14px 11px 40px;
+
   font-size: 14px;
+  font-family: inherit;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: var(--bg-input);
+  color: var(--text-primary);
+
+  outline: none;
+
+  transition:
+    background .2s,
+    color .2s,
+    border-color .2s,
+    box-shadow .2s;
+}
+
+.search-bar::placeholder {
+  color: var(--text-secondary);
+}
+
+.search-bar:hover:not(:focus) {
+  border-color: var(--text-secondary);
+}
+
+.search-bar:focus {
+  border-color: var(--accent-color);
+
+  box-shadow:
+    0 0 0 3px rgba(59,130,246,.15);
+}
+
+.search-bar:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width: 768px) {
+  .search-bar {
+    padding: 10px 12px 10px 36px;
+    font-size: 13px;
+  }
+
+  .search-icon {
+    left: 12px;
+  }
 }

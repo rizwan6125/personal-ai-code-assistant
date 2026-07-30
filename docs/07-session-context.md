@@ -1,20 +1,22 @@
 # Session Context
 
-Last Updated
+**Last Updated**
 
-2026-07-20
+2026-07-29
 
 ---
 
 # Project
 
-Personal AI Code Assistant
+**Personal AI Code Assistant**
+
+A desktop AI-powered development environment built with React, Tauri, and Express, designed to understand entire software projects through intelligent retrieval and LLM integration.
 
 ---
 
 # Current Phase
 
-Phase 10 – AI Chat & LLM Integration
+**Phase 13 – Advanced IDE Features**
 
 ---
 
@@ -25,36 +27,33 @@ Phase 10 – AI Chat & LLM Integration
 ### Completed
 
 - Express backend
-- Health API
-- Recursive directory scanner
+- Dependency Injection architecture
+- Modular service architecture
+- Recursive project scanner
 - Ignore rules
 - File indexing
 - Project statistics
 - Search service
 - File reader service
-- AI Context Builder
-- File chunking
-- Project context generation
-- Embedding abstraction
-- Dummy embedding provider
-- Vector index
-- Semantic search foundation
+- Retrieval Service
+- Context Builder
 - Query Analyzer
 - Project Vocabulary
 - Keyword Retriever
-- Context Builder
-- Retrieval Service
-- Retrieval Result
-- Retrieval Statistics
-- Context budgeting
-- Repository-aware retrieval pipeline
-- FileIndex architecture
-- ProjectIndexStore
-- Multi-provider LLM architecture foundation
+- Semantic retrieval foundation
+- Prompt Builder
+- Context Service
+- Chat Service
+- LLM Provider abstraction
+- Provider Factory
+- Ollama integration
+- OpenAI-ready provider architecture
+- Assistant API
+- Integration testing
 
 ### Current APIs
 
-```
+```text
 GET  /health
 
 POST /scan
@@ -66,6 +65,8 @@ POST /search
 POST /file
 
 POST /retrieval
+
+POST /assistant
 ```
 
 ---
@@ -74,28 +75,57 @@ POST /retrieval
 
 ### Completed
 
+### Workspace
+
 - React + Vite
-- Tauri setup
-- API service layer
-- IDE layout
+- Tauri desktop application
+- IDE Layout
 - Explorer
-- Recursive ExplorerNode
-- File Viewer
-- Search Bar
-- Search Results
-- File selection
-- File highlighting
-- Folder expand/collapse
-- Auto-scroll selected file
-- Auto-expand selected file path
-- Search ↔ Explorer synchronization
+- Monaco Editor
+- Multi-tab editing
+- Breadcrumb navigation
+- File icons
+- Search panel
+- Theme system
+- Status bar
+- Confirm dialog
+- AI editing panel
+
+### Architecture
+
+- AppHeader
+- AppToolbar
+- SearchPanel
+- StatusBar
+- CommandPalette
+- CommandItem
+- Theme Context
+- AI Command Context
+- Modular application layout
+
+### Custom Hooks
+
+- useWorkspace
+- useEditor
+- useSearch
+- useFileActions
+- useGlobalShortcuts
+- useCommandPalette
+- useAppCommands
+- useEdit
 
 ---
 
 # Current Architecture
 
-```
+```text
 Desktop (React + Tauri)
+            │
+            ▼
+     Component Layer
+            │
+            ▼
+      Custom Hooks
             │
             ▼
       API Service Layer
@@ -103,64 +133,22 @@ Desktop (React + Tauri)
             ▼
       Express Backend
             │
+     Application Services
+            │
  ┌──────────┼──────────────────────┐
  ▼          ▼                      ▼
-Scanner   Retrieval           Chat Service
-Service    Service                 │
- │           │                     │
- ▼           ▼                     ▼
+Scanner  Retrieval            Chat Service
+Service    Service                  │
+ │           │                      │
+ ▼           ▼                      ▼
 FileIndex Context Builder    Prompt Builder
- │           │                     │
- ▼           ▼                     ▼
-Search   Retrieval Result     LLM Provider
- │                                 │
- └───────────────┬─────────────────┘
-                 ▼
-          Local / Cloud AI
-```
-
----
-
-# Current Folder Structure
-
-```text
-apps/
-│
-└── desktop/
-
-server/
-│
-└── src/
-    ├── routes/
-    │   ├── health.ts
-    │   ├── scan.ts
-    │   ├── index.ts
-    │   ├── search.ts
-    │   ├── file.ts
-    │   ├── retrieval.ts
-    │   └── chat.ts (Phase 10)
-    │
-    ├── services/
-    │   ├── scanner/
-    │   ├── indexing/
-    │   ├── search/
-    │   ├── retrieval/
-    │   ├── context/
-    │   ├── embeddings/
-    │   ├── llm/
-    │   └── chat/
-    │
-    └── ...
-
-packages/
-│
-└── shared/
-    ├── src/
-    ├── dist/
-    ├── package.json
-    └── tsup.config.ts
-
-docs/
+ │           │                      │
+ ▼           ▼                      ▼
+Search   Retrieval Result      LLM Client
+                                   │
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+              Ollama Provider          OpenAI Provider
 ```
 
 ---
@@ -169,75 +157,108 @@ docs/
 
 ## Backend
 
-- Project scanner
+- Recursive project scanner
 - File indexing
 - Search engine
 - File reader
-- AI Context Builder
-- File chunking
-- Project context generation
-- Embedding interfaces
-- Dummy embedding provider
-- Vector index
-- Semantic search foundation
-- Query Analyzer
-- Project Vocabulary
-- Keyword Retriever
-- Context Builder
-- Retrieval Service
 - Repository-aware Retrieval-Augmented Generation (RAG)
-- Retrieval statistics
+- Retrieval diagnostics
 - Context budgeting
+- Dependency Injection
+- Prompt Builder
+- Chat Service
+- Context Service
+- LLM Provider abstraction
+- Provider Factory
+- Ollama integration
+- Assistant API
+- Integration tests
+
+---
 
 ## Frontend
 
-- IDE layout
-- Recursive Explorer
-- File Viewer
-- Search Bar
-- Search Results
-- Search → Explorer integration
-- Auto-scroll selected file
-- Auto-expand Explorer path
-- Explorer synchronization
+### IDE
+
+- Explorer
+- Monaco editor
+- Multi-tab support
+- Breadcrumb navigation
+- Search panel
+- Status bar
+- Theme system
+- Confirm dialog
+
+### AI
+
+- AI editing panel
+- AI request workflow
+- Preview support
+
+### Architecture
+
+- Modular App components
+- Reusable custom hooks
+- Command system
+- Global keyboard shortcuts
+- Component-based architecture
 
 ---
 
 # Current Architecture Decisions
 
+## Backend
+
+- Dependency Injection
+- Layered service architecture
+- Provider Factory
+- LLM abstraction
+- Retrieval independent from AI providers
+- Prompt Builder separated from Chat Service
+- Shared domain models
 - npm Workspace monorepo
-- Shared package (`packages/shared`)
-- Shared domain models via `@personal-ai/shared`
-- Clean Architecture
-- SOLID principles
-- FileIndex architecture
-- ProjectIndexStore singleton
-- Relative path normalization
-- Folder-first sorting
-- Centralized Explorer expansion state
-- Repository-aware retrieval pipeline
-- Provider-based AI architecture
-- LLM abstraction layer
+
+## Frontend
+
+- Component-based architecture
+- Business logic extracted into hooks
+- Global Theme Context
+- Command-based IDE actions
+- Reusable layout components
+- Shared API layer
 
 ---
 
 # Current Focus
 
-Phase 10 – AI Chat & LLM Integration
+**Phase 13 – Advanced IDE Features**
 
-Objectives:
+Immediate priorities:
 
-- Design `LLMProvider` interface.
-- Build provider factory.
-- Implement OpenAI provider.
-- Implement Ollama provider.
-- Implement LM Studio provider.
-- Implement OpenRouter provider.
-- Build Prompt Builder.
-- Build Chat Service.
-- Connect Retrieval Service to LLM providers.
-- Develop desktop AI Chat interface.
-- Support streaming AI responses.
+1. Command Palette 2.0
+2. Quick Open (Ctrl + P)
+3. AI conversation history
+4. Git integration
+5. Integrated terminal
+6. Problems panel
+
+---
+
+# Next Immediate Task
+
+## Command Palette 2.0
+
+Planned improvements:
+
+- Keyboard navigation
+- Enter to execute
+- Escape handling
+- Fuzzy search
+- Recent commands
+- Command categories
+- Better filtering
+
+This feature will become the foundation for future IDE workflows such as Quick Open, Git commands, workspace actions, and AI commands.
 
 ---
 
@@ -245,15 +266,13 @@ Objectives:
 
 When continuing development:
 
-- Preserve the workspace architecture.
+- Preserve the modular architecture.
+- Keep `App.tsx` focused on composition only.
+- Place business logic inside reusable custom hooks.
 - Never duplicate shared models between applications.
-- Import shared types only from `@personal-ai/shared`.
-- Use `import type` for interfaces and type aliases.
-- Keep backend services modular.
-- Maintain Clean Architecture and SOLID principles.
-- Keep retrieval independent from AI providers.
-- Build all providers through the common `LLMProvider` interface.
-- Keep Prompt Builder separate from Chat Service.
-- Design the architecture to support OpenAI, Ollama, LM Studio, OpenRouter, Claude, and Gemini.
-- Prepare all chat responses for future streaming support.
-- Ensure new providers can be added without modifying existing business logic.
+- Import shared types exclusively from `@personal-ai/shared`.
+- Continue using `import type` where appropriate.
+- Keep backend services loosely coupled using Dependency Injection.
+- Keep Retrieval, Prompt Builder, and LLM Provider responsibilities separate.
+- Continue supporting provider abstraction for Ollama and OpenAI, with future expansion to additional providers.
+- Prioritise feature development over architectural refactoring unless a structural issue requires it.

@@ -1,11 +1,6 @@
 import { Router } from "express";
 
-import { scanDirectory } from "../services/scanner";
-
-import {
-  buildFileIndex,
-  projectStore,
-} from "../services/indexing";
+import { projectIndexer } from "../services/indexing/ProjectIndexer";
 
 import { buildProjectContext } from "../services/context";
 
@@ -21,27 +16,26 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // Scan the project
-    const tree = await scanDirectory(path);
+    // Build (or rebuild) the complete project index.
+    const { index } =
+      await projectIndexer.indexProject(
+        path
+      );
 
-    // Build the shared index
-    await buildFileIndex(tree);
-
-    // Get the shared project index
-    const index = projectStore.get();
-
-    // Generate AI Context
-    const context = await buildProjectContext(
-      path,
-      index
-    );
+    // Generate AI Context.
+    const context =
+      await buildProjectContext(
+        path,
+        index
+      );
 
     return res.json(context);
   } catch (error) {
     console.error(error);
 
     return res.status(500).json({
-      message: "Failed to build project context.",
+      message:
+        "Failed to build project context.",
     });
   }
 });

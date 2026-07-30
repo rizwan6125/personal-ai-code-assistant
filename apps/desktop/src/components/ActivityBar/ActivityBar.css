@@ -1,0 +1,124 @@
+/* ==========================================================
+   Activity Bar
+========================================================== */
+
+.activity-bar {
+  width: 52px;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: var(--bg-panel);
+
+  border-right: 1px solid var(--border-color);
+
+  user-select: none;
+
+  flex-shrink: 0;
+}
+
+/* Push bottom items */
+
+.activity-spacer {
+  flex: 1;
+}
+
+/* ==========================================================
+   Buttons
+========================================================== */
+
+.activity-button {
+  position: relative;
+
+  width: 100%;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  cursor: pointer;
+
+  font-size: 20px;
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    transform .15s ease;
+}
+
+.activity-button:hover {
+  background: var(--bg-hover);
+
+  color: var(--text-primary);
+}
+
+.activity-button:active {
+  transform: scale(.95);
+}
+
+/* ==========================================================
+   Active
+========================================================== */
+
+.activity-button.active {
+  color: var(--text-primary);
+}
+
+.activity-button.active::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  width: 3px;
+  height: 100%;
+
+  background: var(--accent-color);
+
+  border-radius: 0 2px 2px 0;
+}
+
+/* ==========================================================
+   Keyboard Focus
+========================================================== */
+
+.activity-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+
+/* ==========================================================
+   Disabled
+========================================================== */
+
+.activity-button:disabled {
+  opacity: .5;
+
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width: 768px) {
+  .activity-bar {
+    width: 48px;
+  }
+
+  .activity-button {
+    height: 44px;
+    font-size: 18px;
+  }
+}

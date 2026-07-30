@@ -1,0 +1,52 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  height: 36px;
+
+  padding: 0 16px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  white-space: nowrap;
+
+  background: var(--bg-panel);
+
+  border-bottom: 1px solid var(--border-color);
+
+  scrollbar-width: none;
+}
+
+.breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  flex-shrink: 0;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  transition: color 0.2s ease;
+}
+
+.breadcrumb-item:last-child {
+  color: var(--text-primary);
+
+  font-weight: 600;
+}
+
+.breadcrumb-separator {
+  margin: 0 6px;
+
+  color: var(--text-muted);
+}

@@ -1,50 +1,189 @@
+/* ============================================================
+   File Viewer
+   Personal AI Code Assistant
+============================================================ */
+
 .file-viewer {
   display: flex;
   flex-direction: column;
 
+  width: 100%;
   height: 100%;
+
+  overflow: hidden;
+
+  background: var(--bg-primary);
+  color: var(--text-primary);
+
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
 }
 
+/* ============================================================
+   File Header
+============================================================ */
+
 .file-header {
-  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-  border-bottom: 1px solid #333;
+  min-height: 42px;
 
-  background: #252526;
+  padding: 0 var(--space-4);
+
+  background: var(--bg-panel);
+
+  border-bottom: 1px solid var(--border-color);
+
+  box-shadow: var(--shadow-xs);
+
+  flex-shrink: 0;
 }
 
 .file-header h3 {
   margin: 0;
 
-  font-size: 14px;
+  overflow: hidden;
 
-  font-weight: 500;
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+  font-size: var(--font-size-md);
+  font-weight: 600;
+
+  color: var(--text-primary);
 }
+
+/* ============================================================
+   File Content
+============================================================ */
 
 .file-content {
   flex: 1;
 
-  padding: 16px;
+  min-height: 0;
 
   overflow: auto;
 
+  padding: var(--space-5);
+
+  background: var(--bg-primary);
+
+  color: var(--text-primary);
+
   white-space: pre;
 
-  font-family: Consolas, "Courier New", monospace;
+  tab-size: 4;
+
+  font-family:
+    Consolas,
+    "Cascadia Code",
+    "JetBrains Mono",
+    monospace;
 
   font-size: 14px;
 
-  line-height: 1.6;
+  line-height: 1.7;
+
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
 }
 
-.empty {
+/* ============================================================
+   Selection
+============================================================ */
+
+.file-content::selection {
+  background: rgba(0, 122, 204, 0.25);
+}
+
+/* ============================================================
+   Scrollbars
+============================================================ */
+
+.file-content::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.file-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.file-content::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+
+  border-radius: 999px;
+}
+
+.file-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Firefox */
+
+.file-content {
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    var(--border-color)
+    transparent;
+}
+
+/* ============================================================
+   Empty State
+============================================================ */
+
+.file-viewer.empty {
   display: flex;
 
+  align-items: center;
   justify-content: center;
 
-  align-items: center;
+  padding: var(--space-6);
 
-  height: 100%;
+  background: var(--bg-primary);
 
-  color: #888;
+  color: var(--text-secondary);
+
+  font-size: var(--font-size-lg);
+
+  text-align: center;
+}
+
+/* ============================================================
+   Code Formatting
+============================================================ */
+
+.file-content code,
+.file-content pre {
+  margin: 0;
+
+  font-family:
+    Consolas,
+    "Cascadia Code",
+    "JetBrains Mono",
+    monospace;
+}
+
+/* ============================================================
+   Responsive
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .file-header {
+    padding: 0 var(--space-3);
+  }
+
+  .file-content {
+    padding: var(--space-4);
+
+    font-size: 13px;
+  }
+
 }

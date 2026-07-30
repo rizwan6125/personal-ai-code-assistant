@@ -1,0 +1,28 @@
+/* ==========================================================
+   Editor Workspace
+========================================================== */
+
+.editor-workspace {
+  display: flex;
+  flex-direction: column;
+
+  height: 100%;
+  width: 100%;
+
+  overflow: hidden;
+
+  background: var(--bg-primary);
+}
+
+/* Editor area */
+
+.editor-workspace-content {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+}

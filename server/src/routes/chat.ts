@@ -1,98 +1,192 @@
+import type { Response } from "express";
 import { Router } from "express";
 
-import { ChatService } from "../services/llm";
+import { assistantService } from "../services/assistant/AssistantService";
 
-const router = Router();
+/**
+ * Narrow contract required by this router.
+ */
+type AssistantApi = Pick<
+  typeof assistantService,
+  "handle" | "stream"
+>;
 
-const chatService = new ChatService();
+function getErrorMessage(
+  error: unknown
+): string {
+  return error instanceof Error
+    ? error.message
+    : "Unknown error";
+}
 
-router.post("/", async (req, res) => {
-  console.log("\n========== CHAT REQUEST ==========");
-  console.dir(req.body, { depth: null });
-  console.log("==================================\n");
+function getStatusCode(
+  error: unknown
+): number {
+  const message =
+    getErrorMessage(error).toLowerCase();
+
+  if (
+    message.includes("required") ||
+    message.includes("invalid") ||
+    message.includes("missing")
+  ) {
+    return 400;
+  }
+
+  if (message.includes("timeout")) {
+    return 504;
+  }
+
+  if (
+    message.includes("unavailable") ||
+    message.includes("connection")
+  ) {
+    return 503;
+  }
+
+  return 500;
+}
+
+/**
+ * Streams assistant responses using
+ * Server-Sent Events (SSE).
+ */
+async function streamResponse(
+  assistant: Pick<
+    AssistantApi,
+    "stream"
+  >,
+  request: Parameters<
+    AssistantApi["stream"]
+  >[0],
+  res: Response
+): Promise<void> {
+  res.setHeader(
+    "Content-Type",
+    "text/event-stream"
+  );
+
+  res.setHeader(
+    "Cache-Control",
+    "no-cache"
+  );
+
+  res.setHeader(
+    "Connection",
+    "keep-alive"
+  );
+
+  res.flushHeaders?.();
 
   try {
-    // -----------------------------
-    // Streaming Mode
-    // -----------------------------
-    if (req.body.stream) {
-      res.setHeader(
-        "Content-Type",
-        "text/event-stream"
+    for await (const chunk of assistant.stream(
+      request
+    )) {
+      res.write(
+        `data: ${JSON.stringify(
+          chunk
+        )}\n\n`
       );
-      res.setHeader(
-        "Cache-Control",
-        "no-cache"
-      );
-      res.setHeader(
-        "Connection",
-        "keep-alive"
-      );
-
-      // Flush headers immediately
-      res.flushHeaders?.();
-
-      try {
-        for await (const chunk of chatService.stream(
-          req.body
-        )) {
-          res.write(
-            `data: ${JSON.stringify(chunk)}\n\n`
-          );
-        }
-
-        // Signal completion
-        res.write(
-          `data: ${JSON.stringify({
-            done: true,
-          })}\n\n`
-        );
-
-        res.end();
-      } catch (error) {
-        console.error(
-          "STREAM ERROR:",
-          error
-        );
-
-        res.write(
-          `event: error\n`
-        );
-
-        res.write(
-          `data: ${JSON.stringify({
-            message:
-              error instanceof Error
-                ? error.message
-                : "Unknown error",
-          })}\n\n`
-        );
-
-        res.end();
-      }
-
-      return;
     }
 
-    // -----------------------------
-    // Normal Chat
-    // -----------------------------
-    const response =
-      await chatService.chat(req.body);
+    res.write(
+      `data: ${JSON.stringify({
+        done: true,
+      })}\n\n`
+    );
 
-    res.json(response);
+    res.end();
   } catch (error) {
-    console.error("CHAT ERROR:", error);
+    if (process.env.NODE_ENV !== "test") {
+  console.error(
+    "STREAM ERROR:",
+    error
+  );
+}
 
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Unknown error";
+    res.write("event: error\n");
 
-    res.status(400).json({
-      message,
-    });
+    res.write(
+      `data: ${JSON.stringify({
+        message:
+          getErrorMessage(error),
+      })}\n\n`
+    );
+
+    res.end();
   }
-});
+}
 
-export default router;
+/**
+ * Creates the assistant router.
+ */
+export function createAssistantRouter(
+  assistant: AssistantApi =
+    assistantService
+): Router {
+  const router = Router();
+
+  router.post(
+    "/",
+    async (req, res) => {
+      if (
+        process.env.NODE_ENV ===
+        "development"
+      ) {
+        console.log(
+          "\n========== ASSISTANT REQUEST =========="
+        );
+
+        console.dir(req.body, {
+          depth: null,
+        });
+
+        console.log(
+          "=======================================\n"
+        );
+      }
+
+      try {
+        if (req.body.stream) {
+          await streamResponse(
+            assistant,
+            req.body,
+            res
+          );
+
+          return;
+        }
+
+        const response =
+          await assistant.handle(
+            req.body
+          );
+
+        res.json(response);
+      } catch (error) {
+        if (process.env.NODE_ENV !== "test") {
+  console.error(
+    "ASSISTANT ERROR:",
+    error
+  );
+}
+
+        res
+          .status(
+            getStatusCode(error)
+          )
+          .json({
+            message:
+              getErrorMessage(error),
+          });
+      }
+    }
+  );
+
+  return router;
+}
+
+/**
+ * Shared router instance.
+ */
+export default createAssistantRouter();

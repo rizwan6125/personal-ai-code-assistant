@@ -1,14 +1,23 @@
-import type { SearchResult } from "../../types/SearchResult";
+import "./SearchResults.css";
+
+import { FileType } from "@personal-ai/shared";
+import type { SearchResult } from "@personal-ai/shared";
+
+import FileIcon from "../Common/FileIcon";
 
 interface SearchResultsProps {
   results: SearchResult[];
   onSelect: (file: SearchResult) => void;
 }
 
-function SearchResults({
+export default function SearchResults({
   results,
   onSelect,
 }: SearchResultsProps) {
+  if (results.length === 0) {
+    return null;
+  }
+
   return (
     <div className="search-results">
       {results.map((result) => (
@@ -18,7 +27,15 @@ function SearchResults({
           onClick={() => onSelect(result)}
         >
           <div className="search-name">
-            {result.name}
+            <FileIcon
+              file={{
+                name: result.name,
+                type: FileType.FILE,
+              }}
+              size={16}
+            />
+
+            <span>{result.name}</span>
           </div>
 
           <div className="search-path">
@@ -29,5 +46,3 @@ function SearchResults({
     </div>
   );
 }
-
-export default SearchResults;
