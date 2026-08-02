@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import App from "./App";
 
+import { AIProvider } from "./context/AIContext";
 import { AICommandProvider } from "./context/AICommandContext";
 import { ThemeProvider } from "./context/ThemeContext";
 
@@ -15,9 +16,11 @@ createRoot(
 ).render(
   <StrictMode>
     <ThemeProvider>
-      <AICommandProvider>
-        <App />
-      </AICommandProvider>
+      <AIProvider>
+        <AICommandProvider>
+          <App />
+        </AICommandProvider>
+      </AIProvider>
     </ThemeProvider>
   </StrictMode>
 );

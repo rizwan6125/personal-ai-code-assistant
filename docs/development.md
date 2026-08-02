@@ -1,43 +1,64 @@
 # Developer Guide
 
-This document describes the architecture, development workflow, coding standards, and best practices used throughout the Personal AI Code Assistant project.
+This document describes the architecture, development workflow, coding standards, and engineering practices used throughout the Personal AI Code Assistant.
 
-Whether you're contributing new features, fixing bugs, or refactoring existing code, following these guidelines helps keep the project consistent, maintainable, and scalable.
+The goal is to keep the project modular, scalable, maintainable, and easy to extend without requiring major architectural rewrites.
 
 ---
 
 # Project Philosophy
 
-The Personal AI Code Assistant is designed around one core principle:
+The application is designed around a repository-first approach.
 
-> **The application understands the repository. The AI understands the context.**
+> The IDE understands the repository before the AI generates a response.
 
-Instead of sending an entire repository to an LLM, the application:
+Instead of sending an entire project to an LLM, the application:
 
-1. Scans the project
+1. Scans the workspace
 2. Builds indexes
-3. Retrieves relevant files
-4. Generates repository-aware context
-5. Sends only the necessary information to the AI provider
+3. Creates repository metadata
+4. Builds TypeScript intelligence
+5. Retrieves only relevant files
+6. Generates repository-aware context
+7. Sends the minimum required context to the selected AI provider
 
-This approach improves response quality, reduces token usage, lowers API costs, and keeps the architecture provider-independent.
+This produces:
+
+- Better responses
+- Lower token usage
+- Lower API costs
+- Provider independence
+- Faster AI interactions
 
 ---
 
-# Architecture Principles
+# Engineering Principles
 
-The project follows several software engineering principles.
+The project follows:
 
-## Clean Architecture
+- Clean Architecture
+- SOLID Principles
+- Separation of Concerns
+- Dependency Injection
+- Provider Pattern
+- Component Composition
+- Strong TypeScript Typing
+- Repository-first Design
 
-Business logic is isolated from infrastructure.
+---
+
+# High-Level Architecture
 
 ```text
-UI
+Desktop
 
 ↓
 
-API Layer
+Workspace Layer
+
+↓
+
+REST API
 
 ↓
 
@@ -45,243 +66,182 @@ Application Services
 
 ↓
 
-Domain Logic
+Repository Intelligence
 
 ↓
 
-Infrastructure
-```
-
-The UI should never contain business logic.
-
----
-
-## SOLID Principles
-
-The project follows all five SOLID principles.
-
-### Single Responsibility Principle
-
-Every module has one responsibility.
-
-Examples:
-
-- Scanner
-- Search
-- Retrieval
-- Context Builder
-- Prompt Builder
-- Chat Service
-
----
-
-### Open / Closed Principle
-
-The system is open for extension but closed for modification.
-
-Adding a new AI provider should only require implementing the `LLMProvider` interface.
-
----
-
-### Liskov Substitution Principle
-
-All AI providers should be interchangeable.
-
-```text
-LLMProvider
-
-├── OllamaProvider
-├── OpenAIProvider
-├── LMStudioProvider
-└── Future Providers
-```
-
----
-
-### Interface Segregation Principle
-
-Keep interfaces focused and small.
-
-Avoid "god interfaces" that contain unrelated responsibilities.
-
----
-
-### Dependency Inversion Principle
-
-High-level services depend on abstractions rather than concrete implementations.
-
-```text
-ChatService
+AI Pipeline
 
 ↓
 
-LLMProvider
+LLM Provider
 ```
 
-Instead of:
-
-```text
-ChatService
-
-↓
-
-OpenAI
-```
+Each layer owns a single responsibility.
 
 ---
 
-# Project Structure
+# Frontend Responsibilities
 
-```text
-apps/
-    desktop/
-
-server/
-
-packages/
-    shared/
-
-docs/
-```
-
-Each folder has a clearly defined responsibility.
-
----
-
-# Frontend Guidelines
-
-The frontend is responsible only for:
+The frontend is responsible for:
 
 - User Interface
-- State presentation
-- User interactions
+- Workspace presentation
+- Editor interactions
+- Navigation
+- Diagnostics
+- File synchronization
 - API communication
 
-The frontend should never:
+The frontend never:
 
-- Read files directly
-- Scan projects
-- Build AI prompts
-- Perform repository retrieval
-- Communicate directly with AI providers
+- Scans projects
+- Reads directories
+- Generates prompts
+- Performs retrieval
+- Calls LLMs directly
 
 Those responsibilities belong to the backend.
 
 ---
 
-# Backend Guidelines
+# Backend Responsibilities
 
-The backend contains all application logic.
-
-Responsibilities include:
+The backend owns:
 
 - Project scanning
 - File indexing
+- Repository analysis
 - Search
 - Retrieval
 - Context generation
-- Prompt construction
-- AI provider communication
+- Prompt generation
+- AI communication
+- Code intelligence
+- File watching
 
 ---
 
-# Component Architecture
+# Workspace Architecture
 
-Keep React components small and focused.
-
-Current application composition:
+Workspace state is centralized.
 
 ```text
-App
-├── AppHeader
-├── AppToolbar
-├── SearchPanel
-├── IDELayout
-│   ├── Explorer
-│   ├── EditorWorkspace
-│   └── AIPanel
-├── StatusBar
-├── ConfirmDialog
-└── CommandPalette
-```
-
-Large components should be split into reusable child components.
-
----
-
-# Custom Hooks
-
-Business logic belongs in hooks.
-
-Current hooks:
-
-- useWorkspace
-- useEditor
-- useSearch
-- useFileActions
-- useGlobalShortcuts
-- useCommandPalette
-- useAppCommands
-- useEdit
-
-Components should focus primarily on rendering.
-
----
-
-# Shared Models
-
-All shared models live inside:
-
-```text
-packages/shared
-```
-
-Import models using:
-
-```ts
-import type { FileNode } from "@personal-ai/shared";
-```
-
-Never duplicate interfaces between the frontend and backend.
-
----
-
-# Backend Services
-
-Each backend service should have one responsibility.
-
-Current services include:
-
-```text
-scanner/
-
-indexing/
-
-search/
-
-retrieval/
-
-context/
-
-llm/
-
-chat/
-```
-
-Services should remain loosely coupled and independently testable.
-
----
-
-# AI Architecture
-
-The AI pipeline is intentionally modular.
-
-```text
-User Question
+WorkspaceManager
 
 ↓
 
-Retrieval
+WorkspaceTreeService
+
+↓
+
+Explorer
+
+Editor
+
+Quick Open
+
+Search
+```
+
+This ensures every feature uses the same project tree.
+
+---
+
+# File Synchronization
+
+Live workspace updates follow this flow:
+
+```text
+Operating System
+
+↓
+
+File Watcher
+
+↓
+
+Workspace Event
+
+↓
+
+Event Hub
+
+↓
+
+File Sync Service
+
+↓
+
+Workspace Services
+
+↓
+
+Explorer
+```
+
+Future versions will support full incremental tree updates.
+
+---
+
+# Code Intelligence
+
+The TypeScript layer powers IDE functionality.
+
+```text
+Project
+
+↓
+
+Program Builder
+
+↓
+
+Language Service
+
+↓
+
+Import Graph
+
+↓
+
+Symbol Graph
+
+↓
+
+Diagnostics
+
+↓
+
+Navigation
+```
+
+This enables:
+
+- Go To Definition
+- Diagnostics
+- Symbol analysis
+- Future Rename Symbol
+- Find References
+
+---
+
+# AI Pipeline
+
+```text
+Developer Question
+
+↓
+
+Query Analyzer
+
+↓
+
+Keyword Retrieval
+
+↓
+
+Relevant Files
 
 ↓
 
@@ -293,28 +253,118 @@ Prompt Builder
 
 ↓
 
-LLM Provider
+Chat Service
 
 ↓
 
-AI Response
+LLM Client
+
+↓
+
+Provider Factory
+
+↓
+
+Ollama / OpenAI
 ```
 
-Retrieval should never depend on any specific AI provider.
+Retrieval remains independent from AI providers.
 
 ---
 
-# Adding a New AI Provider
+# Frontend Architecture
 
-To add support for a new provider:
+The application uses component composition.
 
-1. Implement the `LLMProvider` interface
-2. Register it with the Provider Factory
-3. Add configuration support
-4. Test the provider
-5. Update documentation
+```text
+App
 
-No existing business logic should need modification.
+├── AppHeader
+├── AppToolbar
+├── SearchPanel
+├── IDELayout
+│   ├── Explorer
+│   ├── EditorWorkspace
+│   └── AIPanel
+├── BottomPanel
+├── StatusBar
+├── CommandPalette
+├── QuickOpen
+└── ConfirmDialog
+```
+
+App.tsx should remain focused on composition only.
+
+---
+
+# React Hooks
+
+Business logic belongs inside reusable hooks.
+
+Current hooks include:
+
+- useWorkspace
+- useWorkspaceSync
+- useEditor
+- useEditorNavigation
+- useDiagnostics
+- useSearch
+- useFileActions
+- useQuickOpen
+- useLiveFileSync
+- useGlobalShortcuts
+- useCommandPalette
+- useAppCommands
+
+Hooks should encapsulate reusable behaviour rather than UI rendering.
+
+---
+
+# Services
+
+Frontend services include:
+
+- WorkspaceManager
+- WorkspaceTreeService
+- FileSyncService
+- NavigationService
+- LanguageServiceManager
+
+Backend services include:
+
+- Scanner
+- File Watcher
+- File Index
+- Search
+- Repository Summary
+- Program Builder
+- Language Service
+- Import Graph
+- Symbol Graph
+- Retrieval
+- Context
+- Chat
+- LLM Providers
+
+Each service should own one responsibility.
+
+---
+
+# Shared Models
+
+Shared models are located exclusively inside:
+
+```text
+packages/shared
+```
+
+Always import using:
+
+```ts
+import type { FileNode } from "@personal-ai/shared";
+```
+
+Never duplicate models between frontend and backend.
 
 ---
 
@@ -322,76 +372,37 @@ No existing business logic should need modification.
 
 ## TypeScript
 
-Always use:
+Use:
 
-- Strong typing
+- Strict typing
+- import type
 - Explicit interfaces
-- `import type`
-- Strict mode
+- Readable names
 
 Avoid:
 
-- `any`
+- any
 - Duplicate interfaces
 - Unused exports
 
 ---
 
-## Naming
-
-Use descriptive names.
-
-Good examples:
-
-```text
-ProjectIndexStore
-
-ContextBuilder
-
-PromptBuilder
-
-KeywordRetriever
-```
-
-Avoid abbreviations or unclear names.
-
----
-
 ## Components
 
-Each component should have a single responsibility.
+Each component should have one responsibility.
 
-Example:
-
-```text
-Explorer
-
-StatusBar
-
-SearchPanel
-
-CommandPalette
-```
-
-Avoid creating components that perform multiple unrelated tasks.
+Large components should be split into reusable children.
 
 ---
 
 ## Hooks
 
-Hooks should encapsulate reusable logic.
+Hooks should:
 
-Good:
-
-```text
-useSearch
-
-useWorkspace
-
-useEditor
-```
-
-Avoid hooks that manage unrelated concerns.
+- Encapsulate business logic
+- Be reusable
+- Avoid direct rendering
+- Keep state local when appropriate
 
 ---
 
@@ -399,30 +410,47 @@ Avoid hooks that manage unrelated concerns.
 
 Services should:
 
-- Be modular
-- Avoid global state where possible
-- Accept dependencies via constructor injection
-- Be easy to unit test
+- Be loosely coupled
+- Avoid UI concerns
+- Be independently testable
+- Accept dependencies rather than creating them
 
 ---
 
-# Development Workflow
+# Adding a New AI Provider
 
-Every feature follows the same process.
+To add another provider:
+
+1. Implement the provider interface.
+2. Register it in the Provider Factory.
+3. Add environment configuration.
+4. Test the provider.
+5. Update documentation.
+
+No application logic should require modification.
+
+---
+
+# Feature Development Workflow
+
+Every feature follows the same lifecycle.
 
 ## 1. Planning
 
-- Understand the requirement
-- Review existing architecture
-- Identify affected modules
+Understand the feature.
+
+Review existing architecture.
+
+Identify affected modules.
 
 ---
 
 ## 2. Design
 
-Determine:
+Define:
 
 - Components
+- Hooks
 - Services
 - Models
 - APIs
@@ -433,7 +461,7 @@ Determine:
 
 Develop incrementally.
 
-Avoid large, difficult-to-review changes.
+Keep commits small.
 
 ---
 
@@ -444,6 +472,7 @@ Verify:
 - Functionality
 - Edge cases
 - Integration
+- Type safety
 
 ---
 
@@ -451,110 +480,109 @@ Verify:
 
 Improve:
 
-- Readability
 - Naming
+- Readability
 - Structure
 - Performance
+
+Avoid unnecessary architectural changes.
 
 ---
 
 ## 6. Documentation
 
-Update documentation whenever:
+Whenever a feature changes:
 
-- Architecture changes
-- APIs change
-- New features are added
-- Project structure changes
+Update:
+
+- README
+- Development Log
+- Roadmap
+- Session Context
+- AI Context
+
+Architecture changes should also update:
+
+- Architecture.md
+- Decisions.md
 
 ---
 
 # Git Workflow
 
-Recommended branch naming:
+Recommended branches:
 
 ```text
-feature/command-palette
+feature/...
 
-feature/git-integration
+fix/...
 
-fix/search-results
+refactor/...
 
-docs/readme-update
+docs/...
 ```
 
-Commit messages should be concise and descriptive.
-
-Examples:
+Recommended commit style:
 
 ```text
-feat: add assistant API
+feat:
 
-feat: implement command palette
+fix:
 
-fix: improve search performance
+refactor:
 
-refactor: simplify editor state
+docs:
 
-docs: update architecture guide
+test:
 ```
-
----
-
-# Documentation
-
-Project documentation is maintained in the `docs/` directory.
-
-Keep documentation synchronised with implementation.
-
-Whenever a feature is completed:
-
-- Update the roadmap
-- Update the development log
-- Update the session context
-- Update the AI context if architectural changes occurred
-
----
-
-# Future Development Priorities
-
-Current priorities are:
-
-1. Command Palette 2.0
-2. Quick Open
-3. AI Conversation History
-4. Git Integration
-5. Integrated Terminal
-6. Problems Panel
-
-Major architectural refactoring should be avoided unless it solves a significant design issue.
 
 ---
 
 # Best Practices
 
 - Prefer composition over inheritance.
-- Keep modules small and focused.
+- Keep services small.
+- Keep components focused.
+- Separate UI from business logic.
+- Preserve provider independence.
+- Use shared models.
+- Document architectural decisions.
 - Avoid premature optimisation.
-- Write self-explanatory code.
-- Keep UI and business logic separate.
-- Maintain provider independence.
-- Preserve modularity when adding new features.
-- Document significant architectural decisions.
+
+---
+
+# Future Development
+
+The architecture is designed to support:
+
+- Git Integration
+- Integrated Terminal
+- Workspace Persistence
+- Plugin System
+- SQLite
+- Tree-sitter
+- Vector Database
+- Semantic Search
+- AI Conversations
+- Multi-root Workspaces
+- Multi-agent AI
+
+These features should integrate without requiring major architectural refactoring.
 
 ---
 
 # Final Notes
 
-The project's architecture is intentionally designed to evolve over time without requiring large-scale rewrites.
+The project has reached a mature architectural foundation.
 
-Every new feature should integrate cleanly into the existing structure while preserving:
+Future development should prioritise new IDE capabilities over structural rewrites.
+
+Every new feature should preserve:
 
 - Clean Architecture
-- SOLID principles
-- Strong TypeScript typing
+- SOLID Principles
+- Repository-aware AI
+- Strong typing
 - Modular services
-- Provider-independent AI integration
-- Repository-aware design
-
-Following these guidelines will help ensure the Personal AI Code Assistant remains maintainable, scalable, and easy to extend as it grows.
+- Provider independence
+- Maintainable code

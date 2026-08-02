@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   indexProject,
   scanProject,
 } from "../services/api";
+
+import { WorkspaceTreeMutator } from "../utils/WorkspaceTreeMutator";
+
+import { workspaceManager } from "../services/workspace/WorkspaceManager";
+import { workspaceTreeService } from "../services/workspace/WorkspaceTreeService";
 
 import type { FileNode } from "@personal-ai/shared";
 
@@ -11,11 +16,15 @@ import type { FileNode } from "@personal-ai/shared";
  * Controls the currently opened workspace.
  */
 export function useWorkspace() {
-  const [projectPath, setProjectPath] =
-    useState("");
+  const [projectPathState, setProjectPathState] =
+    useState(
+      workspaceManager.getWorkspace().projectPath
+    );
 
   const [tree, setTree] =
-    useState<FileNode | null>(null);
+    useState<FileNode | null>(
+      workspaceTreeService.getTree()
+    );
 
   const [loading, setLoading] =
     useState(false);
@@ -26,8 +35,31 @@ export function useWorkspace() {
   const [error, setError] =
     useState("");
 
+  const restoredRef = useRef(false);
+
+  /**
+   * Keep React synchronized with the
+   * central WorkspaceTreeService.
+   */
+  useEffect(() => {
+    return workspaceTreeService.subscribe(
+      setTree
+    );
+  }, []);
+
+  function setProjectPath(path: string) {
+    workspaceManager.saveWorkspace({
+      projectPath: path,
+    });
+
+    setProjectPathState(path);
+  }
+
+  /**
+   * Scan + Index workspace.
+   */
   async function scan() {
-    if (!projectPath.trim()) {
+    if (!projectPathState.trim()) {
       return;
     }
 
@@ -38,13 +70,18 @@ export function useWorkspace() {
       setStatus("Scanning project...");
 
       const result =
-        await scanProject(projectPath);
+        await scanProject(projectPathState);
 
       setStatus("Indexing project...");
 
-      await indexProject(projectPath);
+      await indexProject(projectPathState);
 
-      setTree(result);
+      workspaceTreeService.setTree(result);
+
+      console.log(
+  "ROOT TREE",
+  JSON.stringify(result, null, 2)
+);
 
       setStatus("AI Ready ✅");
     } catch (err) {
@@ -58,24 +95,57 @@ export function useWorkspace() {
     }
   }
 
+  /**
+   * Temporary implementation.
+   *
+   * Later this entire function
+   * will disappear once we support
+   * incremental updates.
+   */
+  async function refreshTree() {
+    console.log("🌳 refreshTree()");
+
+    if (!projectPathState.trim()) {
+      return;
+    }
+
+    try {
+      const result =
+        await scanProject(projectPathState);
+
+      console.log(
+        "Tree received:",
+        result
+      );
+
+      workspaceTreeService.setTree(result);
+
+      console.log(
+        "workspaceTreeService.setTree() called"
+      );
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+ 
+
   return {
-    projectPath,
-    setProjectPath,
+  projectPath: projectPathState,
+  setProjectPath,
 
-    tree,
+  tree,
+  setTree,
 
-    loading,
+  loading,
 
-    status,
+  status,
+  setStatus,
 
-    error,
+  error,
+  setError,
 
-    scan,
-
-    setTree,
-
-    setStatus,
-
-    setError,
-  };
+  scan,
+  refreshTree,
+};
 }

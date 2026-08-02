@@ -11,6 +11,10 @@ import { refactorPromptBuilder } from "../llm/prompt/RefactorPromptBuilder";
  * code refactoring.
  */
 export class RefactorService {
+  constructor(
+    private readonly client = llmClient
+  ) {}
+
   /**
    * Refactors source code while
    * preserving behaviour.
@@ -32,12 +36,9 @@ export class RefactorService {
       ],
     };
 
-    const response: ChatResponse =
-      await llmClient.chat(
-        request
-      );
-
-    return response;
+    return this.client.chat(
+      request
+    );
   }
 }
 

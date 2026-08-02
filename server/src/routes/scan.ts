@@ -1,5 +1,7 @@
 import { Router } from "express";
+
 import { projectIndexer } from "../services/indexing/ProjectIndexer";
+import { fileWatcherManager } from "../services/file-watcher/FileWatcherManager";
 
 const router = Router();
 
@@ -20,10 +22,14 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // Index the project instead of only scanning it
-    const result = await projectIndexer.indexProject(path);
+    // Index the project
+    const result =
+      await projectIndexer.indexProject(path);
 
-    // Return the tree to the frontend
+    // Start (or switch) the file watcher
+    await fileWatcherManager.watch(path);
+
+    // Return the tree
     res.json(result.tree);
   } catch (error) {
     console.error(error);

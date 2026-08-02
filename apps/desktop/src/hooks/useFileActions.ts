@@ -24,6 +24,11 @@ interface UseFileActionsProps {
     content: string
   ): void;
 
+  refreshTab(
+    path: string,
+    content: string
+  ): void;
+
   applyContent(
     oldContent: string,
     newContent: string
@@ -39,6 +44,7 @@ export function useFileActions({
   getContent,
   markSaved,
   openTab,
+  refreshTab,
   applyContent,
   setStatus,
   setError,
@@ -51,6 +57,22 @@ export function useFileActions({
         await readFile(node.path);
 
       openTab(node, result.content);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function reloadFile(
+    node: FileNode
+  ) {
+    try {
+      const result =
+        await readFile(node.path);
+
+      refreshTab(
+        node.path,
+        result.content
+      );
     } catch (err) {
       console.error(err);
     }
@@ -146,6 +168,7 @@ export function useFileActions({
 
   return {
     openFile,
+    reloadFile,
     openSearchResult,
     saveCurrentFile,
     applyPreview,

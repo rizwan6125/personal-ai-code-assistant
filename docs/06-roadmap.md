@@ -82,8 +82,8 @@
 - Code chunking
 - Retrieval pipeline
 - Keyword retrieval
+- Repository-aware Retrieval (RAG)
 - Semantic retrieval foundation
-- Repository-aware context generation
 
 ---
 
@@ -94,11 +94,11 @@
 ### Deliverables
 
 - LLM provider abstraction
-- Provider factory
+- Provider Factory
 - Ollama integration
 - OpenAI-ready architecture
-- Prompt builder
-- Chat service
+- Prompt Builder
+- Chat Service
 - Assistant API
 - AI editing workflow
 
@@ -113,87 +113,118 @@
 - Theme system
 - Breadcrumb navigation
 - File icons
-- Improved editor
-- AI panel
-- Modern UI improvements
+- Modern editor
+- AI Panel
+- Visual improvements
 
 ---
 
-## Phase 9 – Frontend Architecture Refactoring
+## Phase 9 – Frontend Architecture
 
 ✅ Completed
 
 ### Deliverables
 
-- App component modularisation
+- Modular App architecture
 - Custom React hooks
-- Command Palette
-- Global keyboard shortcuts
-- Reusable layout components
-- Confirm dialog
-- Status bar improvements
+- Command system
+- Global shortcuts
+- Confirm dialogs
+- Reusable layouts
 
 ---
 
-## Phase 10 – Advanced IDE Features
+## Phase 10 – Advanced IDE Foundation
+
+✅ Mostly Completed
+
+### Deliverables
+
+- Command Palette
+- Quick Open
+- Multi-tab editor
+- Go To Definition
+- Monaco integration
+- Diagnostics
+- Problems Panel
+- Bottom Panel
+- Editor navigation
+- Language Service integration
+- Workspace state management
+- File watching foundation
+- Live editor synchronization
+
+---
+
+## Phase 11 – Workspace Intelligence
 
 🟡 In Progress
 
-### Planned Deliverables
+### Deliverables
 
-- Command Palette 2.0
-- Keyboard navigation
-- Fuzzy command search
-- Quick Open (Ctrl + P)
-- AI conversation history
-- Streaming responses
-
----
-
-## Phase 11 – Developer Productivity
-
-⬜ Planned
-
-### Planned Deliverables
-
-- Git integration
-- Integrated terminal
-- Problems panel
-- Diagnostics
+- Incremental Explorer updates
+- File create
+- File rename
+- File delete
+- File move
 - Workspace persistence
+- Faster synchronization
+- Performance improvements
 
 ---
 
-## Phase 12 – Intelligent Development
+## Phase 12 – AI Development Features
 
 ⬜ Planned
 
-### Planned Deliverables
+### Deliverables
 
-- AI code review
-- AI refactoring
-- AI documentation
-- AI test generation
-- Project memory
-- Workspace intelligence
+- AI Conversation History
+- Streaming responses
+- AI Code Review
+- AI Refactoring
+- AI Documentation
+- AI Test Generation
+- Project Memory
+- Workspace Intelligence
+- Better Context Management
 
 ---
 
-## Phase 13 – Production Ready
+## Phase 13 – Developer Productivity
 
 ⬜ Planned
 
-### Planned Deliverables
+### Deliverables
+
+- Git Integration
+- Integrated Terminal
+- Branch management
+- File diff viewer
+- Source Control panel
+- Build tasks
+- Workspace settings
+
+---
+
+## Phase 14 – Production Ready
+
+⬜ Planned
+
+### Deliverables
 
 - SQLite integration
 - Tree-sitter integration
 - Plugin architecture
 - Performance optimisation
 - Logging
-- Packaging
+- Diagnostics
+- Crash reporting
 - Installer generation
+- Packaging
 - Production testing
-- Complete documentation
+- Documentation
+- Public release
 
 ---
 
@@ -201,44 +232,88 @@
 
 ## Backend
 
-✅ Complete for current scope
+✅ Stable
 
-- Dependency Injection
-- Retrieval pipeline
-- LLM abstraction
+Completed
+
+- Repository-aware Retrieval (RAG)
 - Assistant API
+- Dependency Injection
+- LLM abstraction
+- Prompt Builder
+- Context Builder
+- Chat Service
 - Integration testing
+
+---
 
 ## Frontend
 
-🟡 Active development
+🟡 Active Development
 
-Completed:
+Completed
 
 - Explorer
-- Editor
 - Search
+- Multi-tab Editor
 - AI Panel
+- Command Palette
+- Quick Open
+- Monaco Editor
+- Go To Definition
+- Diagnostics
+- Problems Panel
 - Theme system
-- Command Palette (initial version)
-- Modular architecture
+- Navigation
+- Workspace architecture
 
-Current Focus:
+Currently Improving
 
-- Advanced IDE functionality
-- Workflow improvements
-- Developer productivity features
+- Explorer live synchronization
+- Workspace intelligence
+- IDE responsiveness
+
+---
+
+# Version 1 Goal
+
+The Version 1 release will include:
+
+- AI-powered code assistant
+- Repository-aware RAG
+- Modern IDE interface
+- Multi-tab editor
+- Quick Open
+- Command Palette
+- Diagnostics
+- Problems Panel
+- Go To Definition
+- AI editing workflow
+- Ollama support
+- OpenAI support
+- Workspace management
+
+The following are intentionally postponed until after Version 1:
+
+- Perfect live Explorer synchronization
+- Git integration
+- Integrated terminal
+- Plugin system
+- SQLite persistence
+- Tree-sitter
 
 ---
 
 # Long-Term Vision
 
-Build a modern AI-powered desktop IDE that combines:
+Build a professional AI-powered desktop IDE that combines:
 
 - Intelligent repository understanding
-- AI-assisted code editing
-- Advanced project navigation
-- Powerful developer tooling
-- Local and cloud AI model support
+- AI-assisted development
+- Modern IDE workflows
+- Local and cloud AI models
+- Extensible architecture
+- High performance
+- Complete developer tooling
 
-The long-term objective is to evolve the application into a highly personalised AI development environment comparable to modern AI-assisted editors while remaining modular, extensible, and fully under developer control.
+The objective is to create a fully featured AI IDE comparable to Cursor, Windsurf, and VS Code while remaining modular, extensible, and developer-controlled.

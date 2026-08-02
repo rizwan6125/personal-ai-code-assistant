@@ -1,8 +1,17 @@
 import MonacoEditor from "./MonacoEditor";
 import EditorToolbar from "./EditorToolbar";
 
-import type { Diagnostic } from "../../types/diagnostics";
-import type { useEditorNavigation } from "../../hooks/useEditorNavigation";
+import type {
+  DefinitionLocation,
+} from "@personal-ai/shared";
+
+import type {
+  Diagnostic,
+} from "../../types/diagnostics";
+
+import type {
+  useEditorNavigation,
+} from "../../hooks/useEditorNavigation";
 
 import "./FileViewer.css";
 
@@ -14,18 +23,32 @@ interface FileViewerProps {
 
   readOnly?: boolean;
 
-  onContentChange?(content: string): void;
+  onContentChange?(
+    content: string
+  ): void;
 
   onDiagnosticsChange?(
     diagnostics: Diagnostic[]
   ): void;
 
+  onDefinition?(
+    definition: DefinitionLocation
+  ): Promise<void>;
+
   navigation?: ReturnType<
     typeof useEditorNavigation
   >;
 
+  onExplain?(): void;
+
   onReview?(): void;
+
   onRefactor?(): void;
+
+  onGenerateTests?(): void;
+
+  onGenerateDocs?(): void;
+
   onSave?(): void;
 }
 
@@ -38,26 +61,38 @@ export default function FileViewer({
   onContentChange,
   onDiagnosticsChange,
   navigation,
+
+  onExplain,
   onReview,
   onRefactor,
+  onGenerateTests,
+  onGenerateDocs,
+
   onSave,
 }: FileViewerProps) {
   async function handleCopy() {
-    if (!content) {
+    if (!content.trim()) {
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(content);
+      await navigator.clipboard.writeText(
+        content
+      );
     } catch (error) {
-      console.error(error);
+      console.error(
+        "Failed to copy file contents:",
+        error
+      );
     }
   }
 
   if (!fileName) {
     return (
       <div className="file-viewer empty">
-        <p>Select a file from the Explorer</p>
+        <p>
+          Select a file from the Explorer
+        </p>
       </div>
     );
   }
@@ -68,8 +103,15 @@ export default function FileViewer({
         fileName={fileName}
         hasFile={true}
         onCopy={handleCopy}
+        onExplain={onExplain}
         onReview={onReview}
         onRefactor={onRefactor}
+        onGenerateTests={
+          onGenerateTests
+        }
+        onGenerateDocs={
+          onGenerateDocs
+        }
         onSave={onSave}
       />
 

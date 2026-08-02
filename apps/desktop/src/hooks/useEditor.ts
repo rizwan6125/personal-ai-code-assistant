@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { FileNode } from "@personal-ai/shared";
 import type { EditorTab } from "../types/editor";
+
+import { workspaceManager } from "../services/workspace/WorkspaceManager";
 
 export function useEditor() {
   const [tabs, setTabs] = useState<EditorTab[]>([]);
@@ -34,6 +36,10 @@ export function useEditor() {
     return findTab(path) >= 0;
   }
 
+  function activateTab(index: number) {
+    setActiveTabIndex(index);
+  }
+
   function openTab(
     file: FileNode,
     content: string
@@ -56,9 +62,23 @@ export function useEditor() {
           existingIndex
         );
 
-        setActiveTabIndex(existingIndex);
+        const updated = [...prev];
+        const existingTab =
+          updated[existingIndex];
 
-        return prev;
+        // Refresh content only if there are no
+        // unsaved changes.
+        if (!existingTab.dirty) {
+          updated[existingIndex] = {
+            ...existingTab,
+            file,
+            content,
+          };
+        }
+
+        activateTab(existingIndex);
+
+        return updated;
       }
 
       const updated = [
@@ -75,13 +95,34 @@ export function useEditor() {
         updated.length - 1
       );
 
-      setActiveTabIndex(
-        updated.length - 1
-      );
+      activateTab(updated.length - 1);
 
       return updated;
     });
   }
+
+  function refreshTab(
+  path: string,
+  content: string
+) {
+  setTabs((prev) =>
+    prev.map((tab) => {
+      if (tab.file.path !== path) {
+        return tab;
+      }
+
+      // Never overwrite unsaved changes
+      if (tab.dirty) {
+        return tab;
+      }
+
+      return {
+        ...tab,
+        content,
+      };
+    })
+  );
+}
 
   function closeTab(index: number) {
     const updatedTabs = tabs.filter(
@@ -91,18 +132,18 @@ export function useEditor() {
     setTabs(updatedTabs);
 
     if (updatedTabs.length === 0) {
-      setActiveTabIndex(-1);
+      activateTab(-1);
       return;
     }
 
     if (index === activeTabIndex) {
-      setActiveTabIndex(
+      activateTab(
         Math.max(0, index - 1)
       );
     } else if (
       index < activeTabIndex
     ) {
-      setActiveTabIndex(
+      activateTab(
         activeTabIndex - 1
       );
     }
@@ -112,7 +153,7 @@ export function useEditor() {
     console.log("SELECT TAB INDEX");
     console.log(index);
 
-    setActiveTabIndex(index);
+    activateTab(index);
   }
 
   function selectFile(path: string) {
@@ -126,7 +167,7 @@ export function useEditor() {
     console.log("================================");
 
     if (index >= 0) {
-      setActiveTabIndex(index);
+      activateTab(index);
     }
   }
 
@@ -186,14 +227,26 @@ export function useEditor() {
 
   function clearTabs() {
     setTabs([]);
-    setActiveTabIndex(-1);
+    activateTab(-1);
   }
+
+  useEffect(() => {
+  workspaceManager.saveWorkspace({
+    openTabs: tabs.map((tab) => ({
+      path: tab.file.path,
+      relativePath: tab.file.relativePath,
+    })),
+    activeTab: activeTabIndex,
+  });
+}, [tabs, activeTabIndex]);
 
   return {
     tabs,
     activeTabIndex,
 
     openTab,
+    refreshTab,
+    
     closeTab,
     selectTab,
     selectFile,

@@ -6,59 +6,41 @@
 
 ---
 
-# Project Vision
+# Vision
 
-Build a modular, AI-powered desktop development environment that understands entire software projects instead of individual files.
+Build a professional AI-powered desktop IDE that understands complete software repositories instead of individual files.
 
-The long-term vision is to create a personalised AI IDE that combines intelligent repository understanding, modern developer tools, and local/cloud LLM support in a single application.
+The application combines:
 
-Unlike traditional chat interfaces, the assistant should analyse project structure, retrieve relevant context automatically, and provide repository-aware AI assistance.
+- Modern IDE features
+- Repository-aware Retrieval (RAG)
+- TypeScript language intelligence
+- Local & Cloud LLM support
+- AI-assisted software development
+
+The long-term objective is to become a developer-controlled AI IDE comparable to Cursor, Windsurf, and VS Code while remaining modular and extensible.
+
+---
+
+# Current Version
+
+**Version 1**
+
+Development Progress: **~80% Complete**
+
+Architecture is considered stable.
+
+Future work should prioritize features instead of major architectural refactoring.
 
 ---
 
 # Current Development Phase
 
-**Phase 13 – Advanced IDE Features**
+**Phase 11 – Workspace Intelligence**
 
----
+Current objective:
 
-# Overall Progress
-
-## Backend
-
-- ✅ Project Scanner
-- ✅ File Indexing
-- ✅ Search Engine
-- ✅ Retrieval Pipeline
-- ✅ Context Builder
-- ✅ Prompt Builder
-- ✅ Chat Service
-- ✅ Context Service
-- ✅ LLM Provider Abstraction
-- ✅ Provider Factory
-- ✅ Ollama Integration
-- ✅ OpenAI-ready Architecture
-- ✅ Assistant API
-- ✅ Integration Testing
-
----
-
-## Frontend
-
-- ✅ IDE Layout
-- ✅ Explorer
-- ✅ Monaco Editor
-- ✅ Multi-tab Editing
-- ✅ Breadcrumb Navigation
-- ✅ File Icons
-- ✅ Search Panel
-- ✅ Theme System
-- ✅ AI Editing Panel
-- ✅ Confirm Dialog
-- ✅ Status Bar
-- ✅ Command Palette (Initial Version)
-- ✅ Modular Component Architecture
-- ✅ Custom React Hooks Architecture
+Complete reliable live workspace synchronization before implementing the remaining Version 1 IDE features.
 
 ---
 
@@ -69,6 +51,7 @@ Unlike traditional chat interfaces, the assistant should analyse project structu
 - React
 - TypeScript
 - Vite
+- Monaco Editor
 
 ## Desktop
 
@@ -83,21 +66,22 @@ Unlike traditional chat interfaces, the assistant should analyse project structu
 ## Workspace
 
 - npm Workspaces
-- Shared TypeScript package (`packages/shared`)
+- packages/shared
 - tsup
 
 ## AI
 
-### Current
+Current
 
-- Retrieval-Augmented Generation (RAG)
+- Repository-aware Retrieval (RAG)
 - Keyword Retrieval
 - Semantic Retrieval foundation
 - Prompt Builder
+- Context Builder
 - Provider Factory
 - Ollama
 
-### Supported Architecture
+Supported Architecture
 
 Cloud
 
@@ -120,222 +104,262 @@ Local
 
 ```text
 React + Tauri Desktop
-          │
-          ▼
-   Component Layer
-          │
-          ▼
-     Custom Hooks
-          │
-          ▼
-     API Services
-          │
-          ▼
-    Express Backend
-          │
-  Application Services
-          │
- ┌────────┼───────────────┬───────────────┐
- ▼        ▼               ▼               ▼
-Scanner Retrieval     Context        Chat Service
-Service  Service      Service              │
- │        │               │                │
- ▼        ▼               ▼                ▼
-FileIndex Context Builder Prompt Builder  LLM Client
- │                                        │
- └───────────────────────┬────────────────┘
-                         ▼
-              Ollama / OpenAI Provider
+
+        │
+
+        ▼
+
+ React Components
+
+        │
+
+        ▼
+
+ Custom Hooks
+
+        │
+
+        ▼
+
+ Shared Services
+
+        │
+
+        ▼
+
+ REST API
+
+        │
+
+        ▼
+
+ Express Backend
+
+        │
+
+ ┌──────────────┬──────────────────┬───────────────────┐
+
+ ▼              ▼                  ▼
+
+Scanner      Retrieval        AI Services
+
+ │              │                  │
+
+ ▼              ▼                  ▼
+
+File Index  Context Builder   Prompt Builder
+
+ │              │                  │
+
+ ▼              ▼                  ▼
+
+TypeScript  Repository      Provider Factory
+
+Program      Summary             │
+
+ │                               │
+
+ ▼                               ▼
+
+Language Service       Ollama / OpenAI
 ```
 
 ---
 
-# Retrieval Pipeline
+# AI Pipeline
 
 ```text
 Developer Question
-        │
-        ▼
+
+↓
+
 Query Analyzer
-        │
-        ▼
+
+↓
+
 Keyword Retrieval
-        │
-        ▼
+
+↓
+
 Relevant Files
-        │
-        ▼
+
+↓
+
 Context Builder
-        │
-        ▼
+
+↓
+
 Repository Context
-        │
-        ▼
+
+↓
+
 Prompt Builder
-        │
-        ▼
-LLM Client
-        │
-        ▼
-Ollama / OpenAI
-        │
-        ▼
+
+↓
+
+LLM Provider
+
+↓
+
 AI Response
 ```
 
 ---
 
-# Workspace Structure
-
-```text
-personal-ai-code-assistant/
-
-├── apps/
-│   └── desktop/
-│
-├── server/
-│
-├── packages/
-│   └── shared/
-│
-└── docs/
-```
-
-All shared domain models are located inside:
-
-```text
-packages/shared
-```
-
-They are imported exclusively through:
-
-```ts
-import type { ... } from "@personal-ai/shared";
-```
-
-No duplicate shared models should exist in either the frontend or backend.
-
----
-
 # Backend Capabilities
 
-## Scanner
+Completed
 
-- Recursive directory traversal
+- Recursive project scanner
 - Ignore rules
-- Cross-platform path handling
-- Folder-first sorting
-
-## Indexing
-
 - File indexing
 - Project statistics
-- File lookup
-- ProjectIndexStore
-
-## Search
-
-- Filename search
-- Partial search
-- Search API
-- Search integration
-
-## Retrieval
-
+- Search engine
+- Repository-aware Retrieval
 - Query Analyzer
-- Keyword Retrieval
-- Semantic Retrieval foundation
 - Context Builder
-- Context budgeting
-- Repository-aware RAG
-
-## AI
-
 - Prompt Builder
-- Context Service
 - Chat Service
+- Context Service
 - Assistant API
-- LLM Provider abstraction
+- Dependency Injection
+- Provider abstraction
 - Provider Factory
-- Ollama provider
-- OpenAI-ready provider
+- Ollama integration
+- OpenAI-ready architecture
+- Import Graph
+- Symbol Graph
+- Language Service
+- Repository Summary
+- Embedding architecture
+- Integration tests
 
 ---
 
 # Frontend Capabilities
 
-## Workspace
+## IDE
+
+Completed
 
 - Explorer
 - Monaco Editor
-- Multi-tab editing
-- Breadcrumb navigation
-- File icons
-- Search panel
-- Theme support
-- Status bar
-
-## AI
-
-- AI editing panel
-- AI request workflow
-- Preview support
-
-## Architecture
-
-### Components
-
-- AppHeader
-- AppToolbar
-- SearchPanel
-- IDELayout
-- StatusBar
-- ConfirmDialog
-- CommandPalette
-
-### Hooks
-
-- useWorkspace
-- useEditor
-- useSearch
-- useFileActions
-- useGlobalShortcuts
-- useCommandPalette
-- useAppCommands
-- useEdit
+- Multi-tab Editor
+- Breadcrumb Navigation
+- File Icons
+- Theme System
+- Search Panel
+- Status Bar
+- Bottom Panel
+- Problems Panel
+- Diagnostics
+- Quick Open
+- Command Palette
+- Confirm Dialog
 
 ---
 
-# Shared Data Models
+## Navigation
 
-Located in:
+Completed
+
+- Go To Definition
+- Monaco navigation
+- Editor navigation
+- Diagnostic navigation
+- File navigation
+
+---
+
+## AI
+
+Completed
+
+- AI editing panel
+- AI preview workflow
+- AI request pipeline
+- Repository-aware context generation
+
+---
+
+## Workspace
+
+Completed
+
+- WorkspaceManager
+- WorkspaceTreeService
+- Project restoration
+- Workspace persistence
+- Live editor synchronization
+
+Currently in progress
+
+- Incremental Explorer synchronization
+- File create events
+- File delete events
+- File rename events
+- Workspace event optimization
+
+---
+
+# Workspace Synchronization Pipeline
+
+```text
+Filesystem
+
+↓
+
+Chokidar
+
+↓
+
+FileWatcherService
+
+↓
+
+EventHub (SSE)
+
+↓
+
+FileSyncService
+
+↓
+
+React Hooks
+
+↓
+
+WorkspaceTreeService
+
+↓
+
+Explorer
+```
+
+---
+
+# Shared Models
+
+All shared models are stored in:
 
 ```text
 packages/shared
 ```
 
-Includes:
+Imported exclusively through:
 
-- FileNode
-- FileType
-- IndexedFile
-- ProjectStats
-- SearchResult
-- SearchMatch
-- AIContext
-- ContextFile
-- CodeChunk
-- Embedding
-- EmbeddingChunk
-- RetrievalResult
-- RetrievalStatistics
+```ts
+import type { ... } from "@personal-ai/shared";
+```
+
+Duplicate shared models should never exist.
 
 ---
 
-# Current API Endpoints
+# Current APIs
 
 ```text
-GET  /health
+GET /health
 
 POST /scan
 POST /index
@@ -349,57 +373,94 @@ POST /assistant
 
 # Current Focus
 
-The project has completed its core backend architecture and frontend refactoring.
+Finish Workspace Intelligence.
 
-Development is now focused on improving the IDE experience.
+Remaining work
 
-Current priorities:
+- Reliable Explorer synchronization
+- Delete synchronization
+- Rename synchronization
+- Move synchronization
+- Faster event processing
 
-1. Command Palette 2.0
-2. Quick Open (Ctrl + P)
-3. AI Conversation History
-4. Git Integration
-5. Integrated Terminal
-6. Problems Panel
+After completion continue with
+
+- AI Conversation History
+- Git Integration
+- Integrated Terminal
+- Workspace Settings
 
 ---
 
 # Development Principles
 
-Always follow:
+Always follow
 
 - Clean Architecture
-- SOLID principles
+- SOLID
 - Separation of Concerns
 - Dependency Injection
+- Repository-aware RAG
 - Provider Pattern
 - Component Composition
 - Custom React Hooks
+- Shared Services
+- Shared Domain Models
 - Strong TypeScript typing
-- Shared domain models
-- Incremental development
-- Repository-aware AI
-- Provider-independent architecture
+- Incremental Development
+- Performance-first design
+
+---
+
+# Stable Architecture
+
+The following should be considered stable and should not be redesigned unless absolutely necessary.
+
+Backend
+
+- Dependency Injection
+- Retrieval Pipeline
+- Prompt Builder
+- Provider Factory
+- LLM abstraction
+- Shared models
+
+Frontend
+
+- Workspace architecture
+- Hook architecture
+- Monaco integration
+- Navigation system
+- Theme system
+- Component composition
+- WorkspaceTreeService
+- WorkspaceManager
+
+Future development should focus on adding features rather than restructuring existing systems.
 
 ---
 
 # Long-Term Vision
 
-The application is evolving into a complete AI-powered development environment capable of:
+Version 1
 
-- Understanding complete software repositories
-- Repository-aware AI conversations
-- AI code review
-- AI-assisted refactoring
-- AI code generation
-- AI-powered documentation
-- AI test generation
-- Intelligent project navigation
-- Git integration
-- Workspace memory
-- Local and cloud AI model support
-- Plugin architecture
+- Professional AI desktop IDE
+- Repository-aware AI
+- Local AI support
+- Modern IDE experience
+
+Version 2
+
+- AI Code Review
+- AI Refactoring
+- AI Documentation
+- AI Test Generation
+- Workspace Memory
+- Git Intelligence
+- Plugin Architecture
+- Tree-sitter
+- SQLite
+- Multi-Agent workflows
 - Semantic repository understanding
-- Future multi-agent workflows
 
-The architecture is intentionally modular so future capabilities can be added without major structural changes.
+The architecture is intentionally modular so future capabilities can be added with minimal structural changes.

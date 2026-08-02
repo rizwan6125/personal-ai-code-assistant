@@ -1,6 +1,14 @@
 import type * as Monaco from "monaco-editor";
 
-import { getDefinition } from "../services/language";
+import {
+  getDefinition,
+  getHover,
+} from "../services/language";
+
+import type {
+  DefinitionRequest,
+  HoverRequest,
+} from "@personal-ai/shared";
 
 export interface LanguageServiceManagerOptions {
   projectPath: string;
@@ -11,7 +19,7 @@ export class LanguageServiceManager {
 
   private projectPath = "";
 
-  private constructor() { }
+  private constructor() {}
 
   static getInstance() {
     if (!LanguageServiceManager.instance) {
@@ -26,70 +34,50 @@ export class LanguageServiceManager {
     options: LanguageServiceManagerOptions
   ) {
     this.projectPath = options.projectPath;
+  }
 
-    console.log("====================================");
-    console.log("LanguageServiceManager.configure()");
-    console.log("projectPath:", this.projectPath);
-    console.log("====================================");
+  private createRequest(
+    model: Monaco.editor.ITextModel,
+    position: Monaco.Position
+  ) {
+    return {
+      projectPath: this.projectPath,
+      filePath: model.uri.fsPath,
+      position: model.getOffsetAt(position),
+    };
   }
 
   async provideDefinition(
     model: Monaco.editor.ITextModel,
     position: Monaco.Position
   ) {
-    console.log("");
-    console.log("====================================");
-    console.log("🔥 provideDefinition()");
-    console.log("====================================");
-
-    try {
-      console.log("projectPath:", this.projectPath);
-
-      if (!this.projectPath) {
-        console.warn("❌ projectPath is empty");
-        return null;
-      }
-
-      console.log("model.uri:", model.uri.toString());
-      console.log("model.uri.fsPath:", model.uri.fsPath);
-      console.log("model.uri.path:", model.uri.path);
-
-      console.log("position:", position);
-
-      // 👇 ADD THESE LINES HERE
-      const word = model.getWordAtPosition(position);
-      console.log("Word:", word?.word);
-
-      const offset = model.getOffsetAt(position);
-
-      console.log("offset:", offset);
-
-      const request = {
-        projectPath: this.projectPath,
-        filePath: model.uri.fsPath,
-        position: offset,
-      };
-
-      console.log("====================================");
-      console.log("📤 Request");
-      console.log(request);
-      console.log("====================================");
-
-      console.log("➡ Calling getDefinition()...");
-
-      const result = await getDefinition(request);
-
-      console.log("⬅ getDefinition() returned:");
-      console.log(result);
-
-      console.log("====================================");
-
-      return result;
-    } catch (error) {
-      console.error("❌ provideDefinition() failed");
-      console.error(error);
-
+    if (!this.projectPath) {
       return null;
     }
+
+    const request: DefinitionRequest =
+      this.createRequest(
+        model,
+        position
+      );
+
+    return await getDefinition(request);
+  }
+
+  async provideHover(
+    model: Monaco.editor.ITextModel,
+    position: Monaco.Position
+  ) {
+    if (!this.projectPath) {
+      return null;
+    }
+
+    const request: HoverRequest =
+      this.createRequest(
+        model,
+        position
+      );
+
+    return await getHover(request);
   }
 }

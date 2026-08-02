@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@personal-ai/shared": "file:../packages/shared",
+    "chokidar": "^4.0.3",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "openai": "^6.48.0"

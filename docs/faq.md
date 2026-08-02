@@ -8,11 +8,11 @@ This document answers common questions about the **Personal AI Code Assistant**.
 
 ## What is Personal AI Code Assistant?
 
-Personal AI Code Assistant is a repository-aware desktop AI development environment.
+Personal AI Code Assistant is a repository-aware desktop AI development environment built with **React**, **Tauri**, **Express**, and **TypeScript**.
 
-Unlike traditional AI chat applications, it understands an entire software project before sending requests to an AI model.
+Unlike traditional AI chat applications, it scans, indexes, analyses, and understands an entire software repository before communicating with an AI model.
 
-Its goal is to provide accurate, context-aware assistance while supporting both local and cloud-hosted Large Language Models (LLMs).
+The goal is to provide accurate, context-aware AI assistance while remaining modular, extensible, and compatible with both local and cloud-hosted Large Language Models (LLMs).
 
 ---
 
@@ -21,27 +21,39 @@ Its goal is to provide accurate, context-aware assistance while supporting both 
 The project is intended for:
 
 - Software developers
-- Students learning software architecture
 - AI application developers
+- Students learning software architecture
 - Open-source contributors
-- Anyone interested in Retrieval-Augmented Generation (RAG)
+- Developers interested in Retrieval-Augmented Generation (RAG)
+- Developers building local AI tools
 
 ---
 
 ## Is this an IDE?
 
-Not exactly.
+The project is evolving into a complete AI-powered desktop IDE.
 
-The long-term vision is to become an AI-powered development environment.
+Current features include:
 
-It combines:
+- Project Explorer
+- Monaco Editor
+- Multi-tab editing
+- Search
+- Breadcrumb navigation
+- Command Palette
+- AI Panel
+- Theme system
+- Diagnostics
+- Go To Definition
+- Live workspace synchronization foundation
 
-- Code navigation
-- Repository understanding
-- AI assistance
-- Developer tools
+Future versions will include:
 
-Rather than simply adding AI to an editor, the application is designed around repository intelligence.
+- Git integration
+- Integrated terminal
+- AI conversations
+- Workspace persistence
+- Plugin support
 
 ---
 
@@ -49,7 +61,7 @@ Rather than simply adding AI to an editor, the application is designed around re
 
 ## Which operating systems are supported?
 
-Currently developed and tested on:
+Currently tested on:
 
 - Windows 10
 - Windows 11
@@ -71,7 +83,7 @@ Development requires:
 - Git
 - Tauri CLI
 
-If using local AI:
+For local AI:
 
 - Ollama
 
@@ -83,9 +95,7 @@ No.
 
 The application itself does not require a GPU.
 
-However, running large local AI models may benefit from one.
-
-Smaller models can run on CPU-only systems, although response times may be slower.
+Large local language models may benefit from GPU acceleration, while smaller models can run on CPU-only systems with slower response times.
 
 ---
 
@@ -97,7 +107,7 @@ Current:
 
 - Ollama
 
-Architecture ready:
+Architecture Ready:
 
 - OpenAI
 
@@ -110,86 +120,79 @@ Planned:
 
 ---
 
-## Can I use OpenAI?
+## Can I switch providers?
 
 Yes.
 
-The backend architecture already supports provider abstraction.
+The backend communicates through a common `LLMProvider` interface.
 
-To enable OpenAI:
+Changing providers only requires updating configuration.
 
-1. Set `LLM_PROVIDER=openai`
-2. Configure your API key
-3. Select an OpenAI-compatible model
-
----
-
-## Can I switch providers without changing code?
-
-Yes.
-
-The application communicates through a common `LLMProvider` interface.
-
-Changing providers only requires updating the configuration.
+No application code should require modification.
 
 ---
 
 ## Why support multiple providers?
 
-Different providers offer different strengths.
+Different providers offer different advantages.
 
-Examples:
+Examples include:
 
 - Local privacy
-- Lower cost
-- Better reasoning
-- Faster responses
 - Offline development
+- Lower API costs
+- Faster responses
+- Better reasoning
+- Enterprise deployment
 
-The architecture allows developers to choose the provider that best fits their workflow.
+The architecture is intentionally provider-independent.
 
 ---
 
-# Repository Understanding
+# Repository Intelligence
 
 ## Why scan the project first?
 
-Scanning allows the application to understand:
+Scanning allows the application to build repository intelligence including:
 
-- Project structure
-- File locations
-- Repository statistics
-- Search indexes
+- Project tree
+- File index
+- Repository summary
+- TypeScript Program
+- Import Graph
+- Symbol Graph
+- Language Service
+- Embeddings
+- Workspace watcher
 
-This information is reused throughout the application.
+These components are reused across the IDE.
 
 ---
 
-## Why not send the whole repository to the AI?
+## Why not send the entire repository to the AI?
 
-Large repositories exceed model context limits.
+Most repositories exceed LLM context limits.
 
 Instead, the application:
 
 1. Understands the repository
-2. Retrieves only relevant files
-3. Builds an optimised context
-4. Sends a much smaller prompt
+2. Retrieves relevant files
+3. Builds repository-aware context
+4. Sends only necessary information
 
 Benefits include:
 
+- Lower token usage
 - Lower API costs
-- Faster responses
-- Better accuracy
-- Improved scalability
+- Better responses
+- Faster AI generation
+- Better scalability
 
 ---
 
 ## What is Retrieval-Augmented Generation (RAG)?
 
-RAG combines traditional search with AI.
-
-Workflow:
+RAG combines repository search with AI.
 
 ```text
 Question
@@ -204,14 +207,94 @@ Relevant Files
 
 ↓
 
-Context
+Context Builder
+
+↓
+
+Prompt Builder
 
 ↓
 
 AI Response
 ```
 
-This enables repository-aware answers instead of relying solely on the AI model's internal knowledge.
+This allows AI responses to be based on the actual repository rather than only the model's internal knowledge.
+
+---
+
+# Code Intelligence
+
+## What code intelligence features are available?
+
+Current features include:
+
+- Go To Definition
+- TypeScript diagnostics
+- Symbol graph
+- Import graph
+- Language Service
+- Repository indexing
+
+Planned:
+
+- Find References
+- Rename Symbol
+- Code Actions
+- Semantic Search
+
+---
+
+## How does Go To Definition work?
+
+During indexing the application builds:
+
+- TypeScript Program
+- Language Service
+- Symbol Graph
+
+The editor uses this information to navigate directly to symbol definitions.
+
+---
+
+## What is the Symbol Graph?
+
+The Symbol Graph stores information about repository symbols such as:
+
+- Functions
+- Classes
+- Interfaces
+- Variables
+- Types
+
+It forms the foundation for future intelligent navigation.
+
+---
+
+## What is the Import Graph?
+
+The Import Graph tracks dependencies between project files.
+
+Future features such as dependency analysis and repository visualization will build upon it.
+
+---
+
+# Live Workspace
+
+## Does the Explorer update automatically?
+
+The backend already includes a file watcher using **Chokidar**.
+
+Workspace events are broadcast to the desktop application.
+
+Live synchronization is currently under active development and will replace full project rescans.
+
+---
+
+## Why do file updates sometimes appear after a delay?
+
+During Version 1 development, some operations still trigger a full project scan instead of incremental tree updates.
+
+This behavior is temporary and will be replaced by real-time workspace synchronization.
 
 ---
 
@@ -222,28 +305,28 @@ This enables repository-aware answers instead of relying solely on the AI model'
 Node.js provides:
 
 - Excellent TypeScript support
-- Mature AI libraries
-- Strong filesystem APIs
-- Fast development iteration
-- Easy integration with the React frontend
+- Mature AI ecosystem
+- Rich filesystem APIs
+- Strong tooling
+- Faster development
 
 ---
 
 ## Why use Tauri instead of Electron?
 
-Tauri offers:
+Tauri provides:
 
-- Smaller application size
+- Smaller binaries
 - Lower memory usage
-- Better performance
 - Native desktop integration
-- Rust-based runtime
+- Better performance
+- Rust runtime
 
 ---
 
 ## Why use a shared package?
 
-Shared models live inside:
+All shared models are located inside:
 
 ```text
 packages/shared
@@ -251,27 +334,28 @@ packages/shared
 
 Benefits include:
 
-- No duplicate interfaces
+- Single source of truth
 - Better type safety
+- No duplicated interfaces
 - Easier maintenance
-- Consistent data models
 
 ---
 
 ## Why use Dependency Injection?
 
-Dependency Injection provides:
+Dependency Injection enables:
 
 - Loose coupling
 - Easier testing
 - Better extensibility
+- Provider replacement
 - Cleaner architecture
 
 ---
 
 # Development
 
-## Where should new shared models be added?
+## Where should shared models be added?
 
 Always inside:
 
@@ -279,48 +363,63 @@ Always inside:
 packages/shared
 ```
 
-Import them using:
+Import using:
 
 ```ts
 import type { ... } from "@personal-ai/shared";
 ```
 
-Never duplicate shared models in the frontend or backend.
+Never duplicate shared interfaces.
 
 ---
 
 ## Where should business logic live?
 
-Business logic belongs in the backend.
+Frontend:
 
-Frontend responsibilities are limited to:
+- Rendering
+- User interaction
+- API communication
 
-- Rendering UI
-- Handling user interactions
-- Calling backend APIs
+Backend:
+
+- Repository scanning
+- Indexing
+- Retrieval
+- Prompt generation
+- AI communication
+- Code intelligence
 
 ---
 
 ## Why are custom React hooks used?
 
-Custom hooks:
+Hooks encapsulate business logic.
 
-- Separate UI from logic
-- Improve code reuse
-- Simplify components
-- Make testing easier
+Examples include:
+
+- useWorkspace
+- useEditor
+- useSearch
+- useFileActions
+- useDiagnostics
+- useWorkspaceSync
+- useLiveFileSync
+- useQuickOpen
+
+This keeps React components focused on rendering.
 
 ---
 
 ## How do I add a new AI provider?
 
 1. Implement the `LLMProvider` interface.
-2. Register the provider in the Provider Factory.
+2. Register the provider with the Provider Factory.
 3. Add configuration support.
 4. Test the provider.
-5. Update the documentation.
+5. Update documentation.
 
-No other business logic should need modification.
+No existing business logic should require modification.
 
 ---
 
@@ -349,37 +448,35 @@ Planned features include:
 - Repository status
 - Branch switching
 - Commit history
-- Diff viewing
+- Diff viewer
 - AI-assisted commit messages
 
 ---
 
-## Will the application support AI code editing?
+## Will AI edit files automatically?
 
-Yes.
+AI-generated edits will always require developer approval before being applied.
 
-Future versions will support:
+Future editing features include:
 
-- Safe file editing
-- Patch generation
+- Safe patch generation
 - Refactoring
 - Documentation generation
-- Unit test generation
-
-All AI-generated changes will require developer approval before being applied.
+- Test generation
 
 ---
 
-## Will there be plugin support?
+## Will plugin support be added?
 
 Yes.
 
-The long-term vision includes a modular plugin system for:
+The long-term vision includes plugins for:
 
 - Languages
 - Frameworks
 - AI providers
 - Developer tools
+- Repository integrations
 
 ---
 
@@ -387,15 +484,13 @@ The long-term vision includes a modular plugin system for:
 
 ## How can I contribute?
 
-Contributions are welcome.
-
 Please:
 
-- Follow the project architecture.
-- Use strong TypeScript typing.
-- Keep services modular.
-- Update documentation where necessary.
-- Submit tested changes.
+- Follow Clean Architecture
+- Use strong TypeScript typing
+- Keep services modular
+- Update documentation
+- Submit tested changes
 
 ---
 
@@ -403,13 +498,13 @@ Please:
 
 Recommended reading order:
 
-1. `README.md`
-2. `installation.md`
-3. `development.md`
-4. `02-architecture.md`
-5. `06-roadmap.md`
+1. README.md
+2. installation.md
+3. development.md
+4. 02-architecture.md
+5. 06-roadmap.md
 
-These documents provide a complete understanding of the project.
+These documents provide a complete overview of the project architecture and development workflow.
 
 ---
 
@@ -417,10 +512,10 @@ These documents provide a complete understanding of the project.
 
 If your question is not answered here:
 
-- Read the project documentation.
-- Review the architecture guide.
-- Check the development guide.
-- Open an issue or start a discussion (when the project becomes public).
+- Review the documentation
+- Read the architecture guide
+- Check the developer guide
+- Open an issue or discussion (when the project becomes public)
 
 ---
 
@@ -432,7 +527,8 @@ The Personal AI Code Assistant is designed to be:
 - AI provider independent
 - Modular
 - Extensible
-- Maintainable
+- Type-safe
 - Developer focused
+- Code-intelligence driven
 
 Its architecture prioritises long-term scalability while remaining approachable for contributors and learners.

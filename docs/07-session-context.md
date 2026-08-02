@@ -2,7 +2,7 @@
 
 **Last Updated**
 
-2026-07-29
+2026-08-01
 
 ---
 
@@ -10,109 +10,172 @@
 
 **Personal AI Code Assistant**
 
-A desktop AI-powered development environment built with React, Tauri, and Express, designed to understand entire software projects through intelligent retrieval and LLM integration.
+A desktop AI-powered development environment built with React, Vite, Tauri, Monaco Editor, and Express. The application understands entire software projects through repository-aware retrieval (RAG), TypeScript language intelligence, and pluggable LLM providers.
+
+---
+
+# Current Version
+
+**Version 1**
+
+Development Status: **~80% Complete**
+
+Architecture is considered stable.
+
+Current work focuses on IDE functionality instead of major architectural changes.
 
 ---
 
 # Current Phase
 
-**Phase 13 – Advanced IDE Features**
+**Phase 11 – Workspace Intelligence**
 
 ---
 
-# Current Status
+# Overall Progress
 
 ## Backend
 
-### Completed
+✅ Stable
 
-- Express backend
-- Dependency Injection architecture
-- Modular service architecture
+Major backend architecture is complete.
+
+Implemented:
+
 - Recursive project scanner
 - Ignore rules
 - File indexing
 - Project statistics
 - Search service
-- File reader service
-- Retrieval Service
-- Context Builder
+- File reader
+- Repository-aware Retrieval (RAG)
 - Query Analyzer
 - Project Vocabulary
 - Keyword Retriever
-- Semantic retrieval foundation
+- Context Builder
 - Prompt Builder
-- Context Service
 - Chat Service
+- Context Service
+- Dependency Injection
 - LLM Provider abstraction
 - Provider Factory
-- Ollama integration
-- OpenAI-ready provider architecture
+- Ollama provider
+- OpenAI-ready provider
 - Assistant API
+- TypeScript Program Builder
+- Language Service Builder
+- Import Graph Builder
+- Symbol Graph Builder
+- Repository Summary Builder
+- Embedding architecture
 - Integration testing
 
-### Current APIs
+Current APIs
 
 ```text
 GET  /health
 
 POST /scan
-
 POST /index
-
 POST /search
-
 POST /file
-
 POST /retrieval
-
 POST /assistant
 ```
 
+Backend development is largely feature-complete for Version 1.
+
 ---
 
-## Frontend
+# Frontend
 
-### Completed
+## IDE
 
-### Workspace
+Completed
 
 - React + Vite
-- Tauri desktop application
-- IDE Layout
-- Explorer
+- Tauri Desktop
 - Monaco Editor
+- Explorer
+- Multi-tab Editor
+- Breadcrumb Navigation
+- File Icons
+- Theme System
+- Search Panel
+- Status Bar
+- Confirm Dialog
+- AI Panel
+- Bottom Panel
+- Problems Panel
+- Diagnostics
+- Quick Open
+- Command Palette
+- Global Shortcuts
+
+---
+
+## Editor Features
+
+Completed
+
 - Multi-tab editing
-- Breadcrumb navigation
-- File icons
-- Search panel
-- Theme system
-- Status bar
-- Confirm dialog
-- AI editing panel
+- Dirty state tracking
+- Save workflow
+- Reload workflow
+- Monaco integration
+- Diagnostics
+- Go To Definition
+- Editor navigation
+- AI Preview editing
 
-### Architecture
+---
 
-- AppHeader
-- AppToolbar
-- SearchPanel
-- StatusBar
-- CommandPalette
-- CommandItem
-- Theme Context
-- AI Command Context
-- Modular application layout
+## Workspace
 
-### Custom Hooks
+Completed
+
+- WorkspaceManager
+- WorkspaceTreeService
+- Project persistence
+- Workspace restoration
+- Explorer rendering
+- Search integration
+
+Implemented (Work in Progress)
+
+- Live file synchronization
+- Incremental tree updates
+- FileWatcher integration
+- Workspace event pipeline
+
+---
+
+## Architecture
+
+Application is now organized around reusable services and hooks.
+
+Major Hooks
 
 - useWorkspace
+- useWorkspaceSync
+- useLiveFileSync
 - useEditor
+- useEditorNavigation
 - useSearch
 - useFileActions
+- useQuickOpen
+- useDiagnostics
 - useGlobalShortcuts
 - useCommandPalette
 - useAppCommands
-- useEdit
+
+Major Services
+
+- WorkspaceManager
+- WorkspaceTreeService
+- FileSyncService
+- NavigationService
+- LanguageServiceManager
 
 ---
 
@@ -120,145 +183,201 @@ POST /assistant
 
 ```text
 Desktop (React + Tauri)
-            │
-            ▼
-     Component Layer
-            │
-            ▼
-      Custom Hooks
-            │
-            ▼
-      API Service Layer
-            │
-            ▼
-      Express Backend
-            │
-     Application Services
-            │
- ┌──────────┼──────────────────────┐
- ▼          ▼                      ▼
-Scanner  Retrieval            Chat Service
-Service    Service                  │
- │           │                      │
- ▼           ▼                      ▼
-FileIndex Context Builder    Prompt Builder
- │           │                      │
- ▼           ▼                      ▼
-Search   Retrieval Result      LLM Client
-                                   │
-                     ┌─────────────┴─────────────┐
-                     ▼                           ▼
-              Ollama Provider          OpenAI Provider
+
+        │
+
+        ▼
+
+ React Components
+
+        │
+
+        ▼
+
+ Custom Hooks
+
+        │
+
+        ▼
+
+ Shared Services
+
+        │
+
+        ▼
+
+ REST API
+
+        │
+
+        ▼
+
+ Express Backend
+
+        │
+
+ ┌───────────────┬─────────────────┬─────────────────┐
+ ▼               ▼                 ▼
+
+Scanner      Retrieval        AI Services
+
+ │               │                 │
+
+ ▼               ▼                 ▼
+
+File Index   Context Builder   Prompt Builder
+
+ │               │                 │
+
+ ▼               ▼                 ▼
+
+TypeScript   Repository      LLM Provider
+
+Program      Summary             │
+
+ │                               │
+
+ ▼                               ▼
+
+Language Service         Ollama / OpenAI
 ```
 
 ---
 
-# Completed Features
+# Workspace Synchronization Architecture
 
-## Backend
+Current implementation
 
-- Recursive project scanner
-- File indexing
-- Search engine
-- File reader
-- Repository-aware Retrieval-Augmented Generation (RAG)
-- Retrieval diagnostics
-- Context budgeting
-- Dependency Injection
-- Prompt Builder
-- Chat Service
-- Context Service
-- LLM Provider abstraction
-- Provider Factory
-- Ollama integration
-- Assistant API
-- Integration tests
+```text
+Filesystem
 
----
+↓
 
-## Frontend
+Chokidar
 
-### IDE
+↓
 
-- Explorer
-- Monaco editor
-- Multi-tab support
-- Breadcrumb navigation
-- Search panel
-- Status bar
-- Theme system
-- Confirm dialog
+FileWatcherService
 
-### AI
+↓
 
-- AI editing panel
-- AI request workflow
-- Preview support
+EventHub (SSE)
 
-### Architecture
+↓
 
-- Modular App components
-- Reusable custom hooks
-- Command system
-- Global keyboard shortcuts
-- Component-based architecture
+FileSyncService
 
----
+↓
 
-# Current Architecture Decisions
+React Hooks
 
-## Backend
+↓
 
-- Dependency Injection
-- Layered service architecture
-- Provider Factory
-- LLM abstraction
-- Retrieval independent from AI providers
-- Prompt Builder separated from Chat Service
-- Shared domain models
-- npm Workspace monorepo
+WorkspaceTreeService
 
-## Frontend
+↓
 
-- Component-based architecture
-- Business logic extracted into hooks
-- Global Theme Context
-- Command-based IDE actions
-- Reusable layout components
-- Shared API layer
+Explorer
+```
+
+Current Status
+
+- File watching implemented
+- SSE communication implemented
+- Live editor synchronization working
+- Explorer synchronization partially working
+
+Known Issue
+
+Incremental Explorer updates occasionally fail because workspace events and project tree updates become temporarily out of sync.
+
+Current workaround:
+
+- Refresh tree when required.
+
+Future goal:
+
+- Fully incremental Explorer updates without rescanning.
 
 ---
 
 # Current Focus
 
-**Phase 13 – Advanced IDE Features**
+Phase 11 — Workspace Intelligence
 
-Immediate priorities:
+Current work
 
-1. Command Palette 2.0
-2. Quick Open (Ctrl + P)
-3. AI conversation history
-4. Git integration
-5. Integrated terminal
-6. Problems panel
+- Incremental Explorer updates
+- File creation synchronization
+- File deletion synchronization
+- File rename synchronization
+- Workspace performance improvements
+
+This is the final major infrastructure feature before returning to end-user IDE functionality.
 
 ---
 
-# Next Immediate Task
+# Current Architecture Decisions
 
-## Command Palette 2.0
+Backend
 
-Planned improvements:
+- Dependency Injection
+- Layered Architecture
+- Repository-aware RAG
+- Shared domain models
+- Provider abstraction
+- Prompt Builder separated from Chat Service
+- Retrieval separated from LLM
+- npm Workspace monorepo
 
-- Keyboard navigation
-- Enter to execute
-- Escape handling
-- Fuzzy search
-- Recent commands
-- Command categories
-- Better filtering
+Frontend
 
-This feature will become the foundation for future IDE workflows such as Quick Open, Git commands, workspace actions, and AI commands.
+- Component composition
+- Business logic in hooks
+- Shared services
+- WorkspaceTreeService as single source of truth
+- WorkspaceManager for persistence
+- Monaco Editor
+- React Context for global state
+- Command-based IDE actions
+
+---
+
+# What Should NOT Be Refactored
+
+The following architecture is considered stable.
+
+Do not redesign unless absolutely necessary.
+
+- Dependency Injection
+- Workspace architecture
+- Hook architecture
+- Shared models
+- Provider abstraction
+- Retrieval pipeline
+- Prompt Builder
+- Navigation system
+- Monaco integration
+- Theme architecture
+
+Future work should prioritize feature development over architectural refactoring.
+
+---
+
+# Immediate Next Tasks
+
+1. Finish incremental Explorer synchronization.
+2. Implement reliable delete synchronization.
+3. Implement rename synchronization.
+4. Optimize workspace event latency.
+5. Remove temporary refreshTree() dependency.
+
+After completion, continue with:
+
+- AI Conversation History
+- Git Integration
+- Integrated Terminal
+- Workspace Settings
 
 ---
 
@@ -266,13 +385,15 @@ This feature will become the foundation for future IDE workflows such as Quick O
 
 When continuing development:
 
-- Preserve the modular architecture.
-- Keep `App.tsx` focused on composition only.
-- Place business logic inside reusable custom hooks.
-- Never duplicate shared models between applications.
-- Import shared types exclusively from `@personal-ai/shared`.
-- Continue using `import type` where appropriate.
-- Keep backend services loosely coupled using Dependency Injection.
-- Keep Retrieval, Prompt Builder, and LLM Provider responsibilities separate.
-- Continue supporting provider abstraction for Ollama and OpenAI, with future expansion to additional providers.
-- Prioritise feature development over architectural refactoring unless a structural issue requires it.
+- Preserve existing architecture.
+- Avoid unnecessary refactoring.
+- Prefer incremental improvements.
+- Keep App.tsx focused on composition only.
+- Keep business logic inside reusable hooks.
+- Use WorkspaceTreeService as the single source of truth for Explorer state.
+- Continue importing shared models exclusively from @personal-ai/shared.
+- Continue using import type where appropriate.
+- Maintain provider independence between Ollama and OpenAI.
+- Preserve the layered backend architecture.
+- Optimize performance before adding complexity.
+- Favor feature completion over architectural redesign.

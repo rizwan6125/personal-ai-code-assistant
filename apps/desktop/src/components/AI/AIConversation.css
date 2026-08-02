@@ -1,0 +1,39 @@
+.ai-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 16px;
+
+  overflow-y: auto;
+
+  height: 100%;
+}
+
+.ai-conversation-empty {
+  height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  align-items: center;
+
+  text-align: center;
+
+  opacity: 0.75;
+
+  padding: 32px;
+}
+
+.ai-conversation-empty h3 {
+  margin-bottom: 12px;
+}
+
+.ai-conversation-empty p {
+  max-width: 360px;
+
+  line-height: 1.6;
+}

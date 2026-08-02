@@ -2,49 +2,59 @@
 
 This document showcases the user interface of the **Personal AI Code Assistant**.
 
-As development progresses, screenshots will be updated to reflect the latest features and improvements.
+The project is under active development, and screenshots are updated as major IDE features are completed.
 
 ---
 
-# Current Status
+# Current UI Status
 
-🚧 The application is currently under active development.
+Current Version includes:
 
-Screenshots will be added as major UI milestones are completed.
+- ✅ IDE Layout
+- ✅ Project Explorer
+- ✅ Monaco Editor
+- ✅ Multi-tab Editing
+- ✅ Breadcrumb Navigation
+- ✅ Search Panel
+- ✅ AI Panel
+- ✅ Command Palette
+- ✅ Status Bar
+- ✅ Theme System
+- ✅ Problems Panel
+- ✅ Go To Definition
+- ✅ Live Workspace Synchronization (Foundation)
 
 ---
 
-# Desktop Application
+# Desktop Workspace
 
-## Main Workspace
+## Main IDE
 
-**Status:** Coming Soon
+**Status:** ✅ Implemented
 
-Description:
+The primary workspace combines all major IDE components into a single development environment.
 
-The primary development workspace combining:
+Features:
 
-- Explorer
+- Project Explorer
 - Monaco Editor
 - AI Panel
+- Search
+- Problems Panel
 - Status Bar
 - Command Palette
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/workspace.png
 ```
 
 ---
 
-## Project Explorer
+# Project Explorer
 
-**Status:** Coming Soon
-
-Description:
-
-VS Code–style recursive project explorer.
+**Status:** ✅ Implemented
 
 Features:
 
@@ -54,22 +64,20 @@ Features:
 - File icons
 - Selected file highlighting
 - Auto-expand selected path
+- Auto-scroll selected file
+- Workspace synchronization foundation
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/explorer.png
 ```
 
 ---
 
-## Monaco Editor
+# Monaco Editor
 
-**Status:** Coming Soon
-
-Description:
-
-Integrated source code editor.
+**Status:** ✅ Implemented
 
 Features:
 
@@ -78,172 +86,290 @@ Features:
 - Dirty file tracking
 - Breadcrumb navigation
 - File switching
+- Go To Definition
+- Diagnostics
+- Live content updates
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/editor.png
 ```
 
 ---
 
-## Search Panel
+# Search Panel
 
-**Status:** Coming Soon
-
-Description:
-
-Fast project-wide filename search.
+**Status:** ✅ Implemented
 
 Features:
 
-- Instant search
-- Explorer synchronisation
+- Project-wide filename search
+- Instant filtering
+- Explorer synchronization
 - File navigation
 - Highlighted results
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/search.png
 ```
 
 ---
 
-## AI Panel
+# AI Panel
 
-**Status:** Coming Soon
-
-Description:
-
-Repository-aware AI editing panel.
+**Status:** ✅ Implemented
 
 Features:
 
-- AI requests
+- Repository-aware AI requests
 - Context-aware responses
-- Code review
-- Refactoring assistance
-- Repository understanding
+- AI editing workflow
+- Prompt pipeline integration
+- Ollama support
+- OpenAI-ready architecture
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/ai-panel.png
 ```
 
 ---
 
-## Command Palette
+# Command Palette
 
-**Status:** Coming Soon
+**Status:** 🟡 Initial Version
 
-Description:
+Current Features:
 
-Keyboard-driven command launcher.
+- Command execution
+- Keyboard shortcuts
+- Integrated application commands
 
-Planned features:
+Planned Improvements:
 
-- Command search
-- Keyboard navigation
+- Fuzzy search
 - Recent commands
-- Command categories
-- Quick actions
+- Categories
+- Keyboard navigation
+- VS Code-style UX
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/command-palette.png
 ```
 
 ---
 
-## Status Bar
+# Quick Open
 
-**Status:** Coming Soon
+**Status:** ✅ Implemented
 
-Description:
+Features:
 
-Displays workspace information.
+- Ctrl + P
+- Fast file lookup
+- Keyboard navigation
+- Open directly into editor
 
-Examples:
+Image:
+
+```text
+docs/images/quick-open.png
+```
+
+---
+
+# Problems Panel
+
+**Status:** ✅ Initial Version
+
+Features:
+
+- TypeScript diagnostics
+- Error navigation
+- Click-to-open diagnostics
+- Monaco integration
+
+Image:
+
+```text
+docs/images/problems-panel.png
+```
+
+---
+
+# Breadcrumb Navigation
+
+**Status:** ✅ Implemented
+
+Features:
+
+- Current file path
+- Fast navigation
+- VS Code–style layout
+
+Image:
+
+```text
+docs/images/breadcrumbs.png
+```
+
+---
+
+# Status Bar
+
+**Status:** ✅ Implemented
+
+Displays:
 
 - Selected file
-- Project status
-- AI provider
+- Workspace status
+- AI status
 - Theme
-- Workspace state
+- Current project information
 
 Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/status-bar.png
 ```
 
 ---
 
 # Theme Support
 
-## Light Theme
-
-**Status:** Planned
-
-```text
-[ Screenshot Coming Soon ]
-```
-
----
-
 ## Dark Theme
 
-**Status:** Planned
+**Status:** ✅ Implemented
+
+Image:
 
 ```text
-[ Screenshot Coming Soon ]
+docs/images/dark-theme.png
 ```
 
 ---
 
-# Future Features
+## Light Theme
 
-As the project evolves, this page will include screenshots of:
+**Status:** ✅ Implemented
+
+Image:
+
+```text
+docs/images/light-theme.png
+```
+
+---
+
+# Code Intelligence
+
+## Go To Definition
+
+**Status:** ✅ Implemented
+
+Powered by:
+
+- TypeScript Language Service
+- Symbol Graph
+- Program Builder
+
+Image:
+
+```text
+docs/images/go-to-definition.png
+```
+
+---
+
+## Diagnostics
+
+**Status:** ✅ Implemented
+
+Features:
+
+- TypeScript errors
+- Problems panel
+- Click-to-navigate
+- Monaco integration
+
+Image:
+
+```text
+docs/images/diagnostics.png
+```
+
+---
+
+# Live Workspace Synchronization
+
+**Status:** 🟡 Foundation Complete
+
+Current Features:
+
+- Backend file watcher
+- Workspace events
+- Event broadcasting
+- Frontend synchronization architecture
+
+Future versions will provide real-time Explorer updates without rescanning.
+
+Image:
+
+```text
+docs/images/workspace-sync.png
+```
+
+---
+
+# Future Screenshots
+
+Future releases will include screenshots for:
 
 - Git Integration
 - Integrated Terminal
-- Problems Panel
 - AI Conversation History
-- Quick Open
+- Workspace Persistence
 - Semantic Search
-- Settings
 - Plugin Manager
-- Workspace Memory
+- Settings
+- Multi-provider AI Support
 
 ---
 
 # Screenshot Guidelines
 
-When adding new screenshots:
+When adding screenshots:
 
-- Use high-resolution images.
-- Capture the entire application window.
-- Prefer dark theme unless comparing themes.
+- Use high-resolution PNG images.
+- Capture the complete application window.
+- Prefer the Dark Theme.
 - Remove personal or sensitive information.
-- Keep the project open to a representative repository.
-- Update screenshots after major UI changes.
+- Use a representative project.
+- Update screenshots whenever major UI changes occur.
 
-Recommended image size:
+Recommended resolution:
 
 ```text
 1920 × 1080
 ```
 
-Recommended image format:
+Recommended format:
 
 ```text
 PNG
 ```
 
-Store screenshots inside:
+---
+
+# Screenshot Directory
+
+Store screenshots in:
 
 ```text
 docs/images/
@@ -255,27 +381,33 @@ Recommended structure:
 docs/
 
 ├── images/
-│   ├── workspace.png
-│   ├── explorer.png
-│   ├── editor.png
-│   ├── search.png
-│   ├── ai-panel.png
-│   ├── command-palette.png
-│   ├── status-bar.png
-│   ├── light-theme.png
-│   └── dark-theme.png
 │
-└── screenshots.md
+├── workspace.png
+├── explorer.png
+├── editor.png
+├── search.png
+├── ai-panel.png
+├── command-palette.png
+├── quick-open.png
+├── problems-panel.png
+├── breadcrumbs.png
+├── status-bar.png
+├── diagnostics.png
+├── go-to-definition.png
+├── workspace-sync.png
+├── dark-theme.png
+└── light-theme.png
 ```
 
 ---
 
-# Development Timeline
+# UI Development Timeline
 
-| Version | UI Milestone |
-|----------|--------------|
-| v0.9 | IDE foundation |
-| v1.0 | Repository-aware AI Assistant |
+| Version | Milestone |
+|----------|-----------|
+| v0.8 | Explorer & Editor |
+| v0.9 | AI Integration |
+| v1.0 | Repository-aware AI IDE |
 | v1.1 | Advanced IDE Features |
 | v1.2 | Git Integration |
 | v1.3 | Integrated Terminal |
@@ -285,6 +417,6 @@ docs/
 
 # Notes
 
-This document is intentionally lightweight.
+This document serves as the visual history of the project.
 
-Its purpose is to provide a visual history of the project's evolution and help users quickly understand the application's interface without running it.
+Screenshots should be updated after completing major UI milestones so the documentation always reflects the current state of the application.

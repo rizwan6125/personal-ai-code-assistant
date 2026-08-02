@@ -12,6 +12,7 @@ import contextRoute from "./routes/context";
 import embeddingsRoute from "./routes/embeddings";
 import editRouter from "./routes/edit.js";
 import languageRouter from "./routes/language";
+import eventsRouter from "./routes/events";
 
 import {
   createAssistantRouter,
@@ -49,14 +50,19 @@ export function createApp(
   app.use("/search", searchRouter);
   app.use("/context", contextRoute);
   app.use("/embeddings", embeddingsRoute);
+
   app.use(
     "/chat",
     createAssistantRouter(
       assistant
     )
   );
+
   app.use("/edit", editRouter);
   app.use("/language", languageRouter);
+
+  // Server-Sent Events
+  app.use("/events", eventsRouter);
 
   return app;
 }

@@ -1,169 +1,78 @@
-# Current Project Folder Structure
+# Project Folder Structure
+
+The project follows a modular **npm Workspace monorepo** architecture.
 
 ```text
 personal-ai-code-assistant/
 │
 ├── apps/
 │   └── desktop/
-│       ├── src/
 │       │
 │       ├── components/
-│       │   │
 │       │   ├── AI/
-│       │   │   ├── AIPanel.tsx
-│       │   │   ├── AICommandInput.tsx
-│       │   │   ├── AIPreview.tsx
-│       │   │   └── AI.css
-│       │   │
 │       │   ├── App/
-│       │   │   ├── AppHeader.tsx
-│       │   │   ├── AppHeader.css
-│       │   │   ├── AppToolbar.tsx
-│       │   │   ├── AppToolbar.css
-│       │   │   ├── SearchPanel.tsx
-│       │   │   ├── SearchPanel.css
-│       │   │   ├── StatusBar.tsx
-│       │   │   └── StatusBar.css
-│       │   │
+│       │   ├── BottomPanel/
 │       │   ├── CommandPalette/
-│       │   │   ├── CommandPalette.tsx
-│       │   │   ├── CommandItem.tsx
-│       │   │   └── CommandPalette.css
-│       │   │
 │       │   ├── Common/
-│       │   │   └── ConfirmDialog.tsx
-│       │   │
 │       │   ├── Editor/
-│       │   │   ├── EditorWorkspace.tsx
-│       │   │   ├── EditorTabs.tsx
-│       │   │   ├── Breadcrumbs.tsx
-│       │   │   ├── FileViewer.tsx
-│       │   │   └── FileIcon.tsx
-│       │   │
 │       │   ├── Explorer/
-│       │   │   ├── Explorer.tsx
-│       │   │   ├── ExplorerNode.tsx
-│       │   │   └── Explorer.css
-│       │   │
+│       │   ├── QuickOpen/
 │       │   └── Search/
-│       │       ├── SearchBar.tsx
-│       │       └── SearchResults.tsx
 │       │
 │       ├── context/
-│       │   ├── ThemeContext.tsx
-│       │   └── AICommandContext.tsx
+│       │
+│       ├── editor/
 │       │
 │       ├── hooks/
-│       │   ├── useWorkspace.ts
-│       │   ├── useEditor.ts
-│       │   ├── useSearch.ts
-│       │   ├── useFileActions.ts
-│       │   ├── useGlobalShortcuts.ts
-│       │   ├── useCommandPalette.ts
-│       │   ├── useAppCommands.ts
-│       │   └── useEdit.ts
 │       │
 │       ├── layouts/
-│       │   ├── IDELayout.tsx
-│       │   └── IDELayout.css
 │       │
 │       ├── services/
-│       │   ├── api.ts
-│       │   ├── edits.ts
-│       │   └── chatStorage.ts
-│       │
-│       ├── styles/
-│       │   ├── base.css
-│       │   └── variables.css
+│       │   ├── workspace/
+│       │   ├── diagnostics/
+│       │   ├── navigation/
+│       │   ├── sync/
+│       │   └── api/
 │       │
 │       ├── types/
-│       │   ├── command.ts
-│       │   └── editor.ts
+│       ├── utils/
+│       ├── styles/
 │       │
 │       ├── App.tsx
-│       ├── App.css
-│       ├── main.tsx
-│       └── index.css
+│       └── main.tsx
 │
-│       └── src-tauri/
-│           ├── capabilities/
-│           ├── icons/
-│           ├── Cargo.toml
-│           ├── tauri.conf.json
-│           └── build.rs
 │
 ├── server/
-│   ├── src/
 │   │
 │   ├── config/
-│   │   └── llm.ts
 │   │
 │   ├── routes/
-│   │   ├── assistant.ts
-│   │   ├── file.ts
-│   │   ├── health.ts
-│   │   ├── retrieval.ts
-│   │   ├── scan.ts
-│   │   └── search.ts
 │   │
 │   ├── services/
-│   │   │
+│   │   ├── analysis/
 │   │   ├── chat/
-│   │   │   ├── ChatService.ts
-│   │   │   ├── ContextService.ts
-│   │   │   └── index.ts
-│   │   │
+│   │   ├── code-intelligence/
 │   │   ├── context/
-│   │   │
 │   │   ├── embeddings/
-│   │   │
 │   │   ├── file/
-│   │   │
+│   │   ├── file-watcher/
 │   │   ├── indexing/
-│   │   │
 │   │   ├── llm/
-│   │   │   ├── factory/
-│   │   │   ├── prompt/
-│   │   │   ├── providers/
-│   │   │   ├── LLMClient.ts
-│   │   │   └── index.ts
-│   │   │
+│   │   ├── repository/
 │   │   ├── retrieval/
-│   │   │   ├── KeywordRetriever.ts
-│   │   │   ├── SemanticRetriever.ts
-│   │   │   ├── RetrievalService.ts
-│   │   │   ├── ContextBuilder.ts
-│   │   │   └── index.ts
-│   │   │
 │   │   └── scanner/
 │   │
 │   ├── app.ts
-│   ├── index.ts
-│   └── package.json
+│   └── index.ts
+│
 │
 ├── packages/
 │   └── shared/
-│       ├── src/
-│       │
 │       ├── types/
-│       │   ├── AIContext.ts
-│       │   ├── CodeChunk.ts
-│       │   ├── ContextFile.ts
-│       │   ├── Embedding.ts
-│       │   ├── EmbeddingChunk.ts
-│       │   ├── FileNode.ts
-│       │   ├── FileType.ts
-│       │   ├── IndexedFile.ts
-│       │   ├── ProjectStats.ts
-│       │   ├── RetrievalResult.ts
-│       │   ├── RetrievalStatistics.ts
-│       │   ├── SearchMatch.ts
-│       │   └── SearchResult.ts
-│       │
-│       ├── index.ts
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── tsup.config.ts
+│       ├── enums/
+│       ├── interfaces/
+│       └── index.ts
+│
 │
 ├── docs/
 │   ├── 00-project-tree.md
@@ -174,9 +83,7 @@ personal-ai-code-assistant/
 │   ├── 05-decisions.md
 │   ├── 06-roadmap.md
 │   ├── 07-session-context.md
-│   ├── 08-ai-context.md
-│   ├── log-update.md
-│   └── open-ai-new-chat-prompt.md
+│   └── 08-ai-context.md
 │
 ├── package.json
 ├── package-lock.json
@@ -186,41 +93,175 @@ personal-ai-code-assistant/
 
 ---
 
-## Current Project Status
+# Folder Responsibilities
 
-### Backend
-- ✅ Dependency Injection architecture
-- ✅ LLM Provider abstraction
-- ✅ Ollama integration
-- ✅ OpenAI-ready provider architecture
-- ✅ Semantic Retrieval pipeline
-- ✅ Keyword Retrieval
-- ✅ Context Builder
-- ✅ Prompt Builder
-- ✅ Chat Service
-- ✅ Assistant API
-- ✅ Integration tests completed
+## apps/desktop
 
-### Frontend
-- ✅ IDE Layout
-- ✅ Theme System
-- ✅ Explorer
-- ✅ Monaco Editor
-- ✅ Multi-tab editing
-- ✅ Breadcrumb navigation
-- ✅ File icons
-- ✅ Search panel
-- ✅ AI editing panel
-- ✅ Command Palette (initial version)
-- ✅ Confirm dialog for unsaved files
-- ✅ Status bar
-- ✅ Modular App architecture
-- ✅ Custom React hooks architecture
+Contains the complete desktop IDE built using React, TypeScript, Vite and Tauri.
 
-### Current Development Phase
+Major responsibilities include:
 
-**Phase 16 Completed – Frontend Architecture Refactoring**
+- Explorer
+- Monaco Editor
+- AI Panel
+- Search
+- Diagnostics
+- Bottom Panel
+- Quick Open
+- Command Palette
+- Theme System
+- Workspace Management
+- File Synchronisation
+- Navigation
+- Language Service integration
 
-The application has been refactored into reusable components and custom hooks, significantly reducing the complexity of `App.tsx` and improving maintainability.
+---
 
-The next phase focuses on adding advanced IDE functionality rather than further architectural refactoring.
+## server
+
+Contains the backend responsible for repository analysis and AI orchestration.
+
+Major modules include:
+
+- Recursive Scanner
+- Project Indexer
+- File Watcher
+- Retrieval Pipeline
+- Context Builder
+- Prompt Builder
+- Chat Service
+- AI Providers
+- Repository Analysis
+- TypeScript Language Intelligence
+- Import Graph
+- Symbol Graph
+
+---
+
+## packages/shared
+
+Contains all shared domain models used by both the frontend and backend.
+
+Examples include:
+
+- FileNode
+- SearchResult
+- AIContext
+- RetrievalResult
+- Diagnostics
+- Navigation
+- Workspace Events
+- Language Service models
+
+No shared types should be duplicated elsewhere in the repository.
+
+---
+
+## docs
+
+Project documentation.
+
+This directory is continuously updated throughout development and contains:
+
+- Architecture
+- Roadmap
+- Decisions
+- Session context
+- AI context
+- Development history
+
+---
+
+# High-Level Architecture
+
+```text
+React Desktop
+      │
+      ▼
+Custom Hooks
+      │
+      ▼
+Workspace Services
+      │
+      ▼
+REST API
+      │
+      ▼
+Express Backend
+      │
+ ┌────┼───────────────┐
+ ▼    ▼               ▼
+Scanner Retrieval  AI Services
+ │      │              │
+ ▼      ▼              ▼
+Index Context     Prompt Builder
+ │      │              │
+ └──────┴──────────────┘
+            │
+            ▼
+      Ollama / OpenAI
+```
+
+---
+
+# Current Status
+
+## Backend
+
+✅ Repository Scanner
+
+✅ Project Indexing
+
+✅ Search Engine
+
+✅ Retrieval Pipeline
+
+✅ Repository Analysis
+
+✅ TypeScript Language Service
+
+✅ Symbol Graph
+
+✅ Import Graph
+
+✅ AI Provider Abstraction
+
+✅ Assistant API
+
+---
+
+## Frontend
+
+✅ Explorer
+
+✅ Monaco Editor
+
+✅ Multi-tab Editing
+
+✅ Search
+
+✅ Breadcrumb Navigation
+
+✅ Diagnostics
+
+✅ Bottom Panel
+
+✅ Go To Definition
+
+✅ Theme System
+
+✅ AI Panel
+
+✅ Command Palette
+
+✅ Quick Open
+
+🚧 Live Workspace Synchronisation
+
+---
+
+# Design Philosophy
+
+The repository is organised around **features** rather than individual pages.
+
+Each module has a single responsibility and can evolve independently, making the project easier to maintain, test and extend as additional IDE capabilities are introduced.

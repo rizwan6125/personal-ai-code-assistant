@@ -28,3 +28,5 @@ export * from "./PlanStep";
 export * from "./StepResult";
 export * from "./AICapability";
 export * from "./language";
+export * from "./references";
+export * from "./WorkspaceEvent";

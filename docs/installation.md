@@ -1,39 +1,37 @@
 # Installation Guide
 
-This guide explains how to set up and run the **Personal AI Code Assistant** on a development machine.
+This guide explains how to set up the **Personal AI Code Assistant** for local development.
 
 ---
 
 # System Requirements
 
-Before installing the project, ensure the following software is available.
-
 ## Operating System
 
 Supported platforms:
 
-- Windows 10 / 11
-- Linux *(planned testing)*
-- macOS *(planned testing)*
+- Windows 10 / 11 ✅
+- Linux (planned testing)
+- macOS (planned testing)
 
 ---
 
-## Required Software
+# Required Software
 
 | Software | Version |
 |----------|----------|
 | Node.js | 20+ |
 | npm | 10+ |
 | Git | Latest |
-| Rust | Latest stable |
-| Visual Studio Build Tools *(Windows)* | Required for Tauri |
+| Rust | Latest Stable |
+| Visual Studio Build Tools | Windows only |
+| WebView2 Runtime | Windows |
 | Tauri CLI | Latest |
+| Ollama *(optional)* | Latest |
 
 ---
 
-# Clone the Repository
-
-Clone the project from GitHub.
+# Clone Repository
 
 ```bash
 git clone <repository-url>
@@ -45,17 +43,18 @@ cd personal-ai-code-assistant
 
 # Install Dependencies
 
-Install all workspace dependencies.
+Install every workspace dependency.
 
 ```bash
 npm install
 ```
 
-This installs packages for:
+This installs:
 
 - Desktop application
-- Backend server
+- Express backend
 - Shared package
+- Development dependencies
 
 ---
 
@@ -63,33 +62,25 @@ This installs packages for:
 
 Tauri requires Rust.
 
-Download Rust from:
+Download:
 
-https://rustup.rs/
+https://rustup.rs
 
-Verify the installation:
+Verify:
 
 ```bash
 rustc --version
-```
-
-Example:
-
-```text
-rustc 1.xx.x
 ```
 
 ---
 
 # Install Tauri CLI
 
-Install the Tauri CLI globally.
-
 ```bash
 npm install -g @tauri-apps/cli
 ```
 
-Verify installation:
+Verify:
 
 ```bash
 tauri --version
@@ -97,9 +88,39 @@ tauri --version
 
 ---
 
-# Configure the Environment
+# Install Ollama (Optional)
 
-Create a `.env` file inside the **server** directory.
+Download:
+
+https://ollama.com
+
+Pull a model:
+
+```bash
+ollama pull deepseek-coder:latest
+```
+
+Start Ollama:
+
+```bash
+ollama serve
+```
+
+Verify:
+
+```
+http://localhost:11434
+```
+
+---
+
+# Configure Environment
+
+Create:
+
+```
+server/.env
+```
 
 Example:
 
@@ -127,55 +148,9 @@ LLM_API_KEY=your_openai_api_key
 
 ---
 
-# Local AI Setup (Ollama)
+# Build Shared Package
 
-Install Ollama from:
-
-https://ollama.com/
-
-Download your preferred model.
-
-Example:
-
-```bash
-ollama pull deepseek-coder:latest
-```
-
-Start the Ollama server.
-
-```bash
-ollama serve
-```
-
-Verify it is running:
-
-```text
-http://localhost:11434
-```
-
----
-
-# OpenAI Setup (Optional)
-
-If using OpenAI instead of Ollama:
-
-Update the `.env` file.
-
-```env
-LLM_PROVIDER=openai
-
-LLM_API_KEY=your_api_key
-
-LLM_MODEL=gpt-5
-```
-
-No local model is required.
-
----
-
-# Build the Shared Package
-
-Before running the application, build the shared package.
+The shared package must be built before starting the application.
 
 ```bash
 npm run build --workspace packages/shared
@@ -183,9 +158,15 @@ npm run build --workspace packages/shared
 
 ---
 
-# Start the Backend
+# Running the Project
 
-Run the backend server.
+Open two terminals.
+
+---
+
+## Terminal 1
+
+Backend
 
 ```bash
 npm run dev --workspace server
@@ -193,142 +174,112 @@ npm run dev --workspace server
 
 Expected output:
 
-```text
+```
 Server running on port 3001
 ```
 
 ---
 
-# Start the Desktop Application
+## Terminal 2
 
-Open a second terminal.
-
-Run:
+Desktop Application
 
 ```bash
 npm run tauri dev --workspace apps/desktop
 ```
 
-The desktop application should launch automatically.
+---
+
+# What Happens During Startup
+
+## Backend
+
+The backend starts:
+
+- Express server
+- Assistant API
+- Retrieval services
+- Search services
+- File services
+
+The file watcher starts automatically after a project is scanned.
 
 ---
 
-# Verify the Installation
+## Desktop
 
-Check that:
+The desktop application starts:
 
-- Backend starts successfully
-- Desktop window opens
-- Project scanning works
-- Search works
-- AI panel loads
-- Ollama connection succeeds
+- React
+- Monaco Editor
+- Theme System
+- Workspace Manager
+- Navigation Service
+- File Synchronisation Service
 
-If all of the above work correctly, the installation is complete.
-
----
-
-# Updating Dependencies
-
-Update all workspace packages.
-
-```bash
-npm update
-```
-
-Reinstall dependencies if required.
-
-```bash
-npm install
-```
+No project is scanned until a workspace is selected.
 
 ---
 
-# Troubleshooting
+# First Project Scan
 
-## Node.js Not Found
+After the application opens:
 
-Verify Node.js is installed.
+1. Select a project folder.
+2. Click **Scan**.
 
-```bash
-node --version
-```
+The backend will:
 
----
+- Scan the workspace
+- Build the File Index
+- Build Repository Summary
+- Build TypeScript Program
+- Build Import Graph
+- Build Symbol Graph
+- Build Language Service
+- Generate AI embeddings
+- Start the File Watcher
 
-## Rust Not Found
+After completion, the workspace becomes available for:
 
-Verify Rust.
-
-```bash
-rustc --version
-```
-
-If unavailable, reinstall from:
-
-https://rustup.rs/
-
----
-
-## Tauri Build Fails
-
-Ensure:
-
-- Rust is installed
-- Visual Studio Build Tools are installed (Windows)
-- WebView2 Runtime is installed
+- Explorer
+- Search
+- AI
+- Diagnostics
+- Go To Definition
+- Live File Synchronisation
 
 ---
 
-## Ollama Connection Failed
+# Supported AI Providers
 
-Verify Ollama is running.
+## Local
 
-```bash
-ollama serve
-```
+Ollama
 
-Check:
-
-```text
-http://localhost:11434
+```env
+LLM_PROVIDER=ollama
 ```
 
 ---
 
-## Model Not Found
+## Cloud
 
-Download the required model.
+OpenAI
 
-Example:
-
-```bash
-ollama pull deepseek-coder:latest
+```env
+LLM_PROVIDER=openai
 ```
 
----
+```env
+LLM_API_KEY=YOUR_API_KEY
+```
 
-## Backend Cannot Start
-
-Check:
-
-- `.env` file exists
-- Port 3001 is available
-- Node.js version is supported
+The provider can be changed without modifying application code.
 
 ---
 
-## Frontend Cannot Connect to Backend
-
-Verify:
-
-- Backend is running
-- `PORT` matches the frontend configuration
-- `FRONTEND_URL` is correct
-
----
-
-# Recommended Development Workflow
+# Development Workflow
 
 Open two terminals.
 
@@ -348,17 +299,126 @@ Desktop
 npm run tauri dev --workspace apps/desktop
 ```
 
-Keep both running while developing.
+Whenever shared models change:
+
+```bash
+npm run build --workspace packages/shared
+```
 
 ---
 
-# Next Steps
+# Verify Installation
 
-Once the application is running, consider reading:
+The following should work successfully:
 
-- `development.md` – Project architecture and coding standards
-- `api.md` – Backend REST API
-- `02-architecture.md` – System architecture
-- `06-roadmap.md` – Development roadmap
+✅ Backend starts
 
-These documents provide a deeper understanding of the project and its design principles.
+✅ Desktop launches
+
+✅ Project scanning
+
+✅ Explorer
+
+✅ Search
+
+✅ Monaco Editor
+
+✅ AI Panel
+
+✅ Command Palette
+
+✅ Quick Open
+
+✅ Diagnostics
+
+✅ Go To Definition
+
+✅ Ollama/OpenAI connection
+
+---
+
+# Troubleshooting
+
+## Backend won't start
+
+Check:
+
+- Node.js version
+- `.env`
+- Port 3001
+- Shared package built
+
+---
+
+## Desktop won't start
+
+Verify:
+
+- Rust installed
+- Tauri CLI installed
+- WebView2 Runtime
+- Visual Studio Build Tools
+
+---
+
+## Shared package errors
+
+Rebuild:
+
+```bash
+npm run build --workspace packages/shared
+```
+
+---
+
+## AI not responding
+
+Verify:
+
+For Ollama
+
+```bash
+ollama serve
+```
+
+For OpenAI
+
+Verify:
+
+```
+LLM_API_KEY
+```
+
+---
+
+## Project Scan fails
+
+Check:
+
+- Project path exists
+- Read permissions
+- Backend running
+
+---
+
+## File updates not appearing
+
+Verify:
+
+- Backend is running
+- File Watcher started after scanning
+- Workspace was scanned successfully
+
+---
+
+# Next Reading
+
+Recommended documentation:
+
+- `development.md`
+- `api.md`
+- `02-architecture.md`
+- `06-roadmap.md`
+- `07-session-context.md`
+
+These documents explain the internal architecture and development workflow in greater detail.

@@ -33,8 +33,16 @@ interface EditorWorkspaceProps {
     typeof useEditorNavigation
   >;
 
+  onExplain?(): void;
+
   onReview?(): void;
+
   onRefactor?(): void;
+
+  onGenerateTests?(): void;
+
+  onGenerateDocs?(): void;
+
   onSave?(): void;
 }
 
@@ -51,8 +59,11 @@ export default function EditorWorkspace({
   onContentChange,
   onDiagnosticsChange,
   navigation,
+  onExplain,
   onReview,
   onRefactor,
+  onGenerateTests,
+  onGenerateDocs,
   onSave,
 }: EditorWorkspaceProps) {
   const activeTab =
@@ -70,7 +81,9 @@ export default function EditorWorkspace({
       />
 
       <Breadcrumbs
-        relativePath={activeTab?.file.relativePath}
+        relativePath={
+          activeTab?.file.relativePath
+        }
       />
 
       <div className="editor-workspace-content">
@@ -85,8 +98,15 @@ export default function EditorWorkspace({
             onDiagnosticsChange
           }
           navigation={navigation}
+          onExplain={onExplain}
           onReview={onReview}
           onRefactor={onRefactor}
+          onGenerateTests={
+            onGenerateTests
+          }
+          onGenerateDocs={
+            onGenerateDocs
+          }
           onSave={onSave}
         />
       </div>

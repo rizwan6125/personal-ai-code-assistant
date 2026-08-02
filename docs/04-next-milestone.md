@@ -261,3 +261,143 @@ Development order:
 6. Command categories
 
 This feature will become the foundation for many future IDE capabilities, including Quick Open, Git commands, workspace actions, and AI commands.
+
+---
+
+# 2026-08-01 Update
+
+## Development Direction Change
+
+During implementation of the Advanced IDE features, a significant amount of time was spent designing an incremental workspace synchronization system.
+
+The architecture now includes:
+
+- WorkspaceTreeService
+- WorkspaceManager
+- WorkspaceTreeMutator
+- FileSyncService
+- FileWatcherManager
+- Server-Sent Events (SSE)
+- Live editor synchronization
+- Workspace synchronization hooks
+
+Although the architecture is complete, incremental Explorer updates still require additional refinement.
+
+To avoid delaying Version 1, this work has been postponed.
+
+---
+
+# Updated Priority
+
+## Highest Priority
+
+Continue implementing Version 1 features instead of spending additional time on incremental Explorer synchronization.
+
+### Immediate Roadmap
+
+1. Improve Command Palette
+2. Finish Problems Panel
+3. Improve Diagnostics
+4. AI Conversation History
+5. AI Code Review
+6. AI Refactoring
+7. Git Integration
+8. Integrated Terminal
+
+---
+
+# Explorer Synchronization
+
+## Current Status
+
+### Completed
+
+- Workspace event broadcasting
+- File watcher infrastructure
+- Live editor synchronization
+- File creation events
+- File rename events
+- Workspace service architecture
+- Incremental tree mutation foundation
+
+### Remaining
+
+- Reliable incremental Explorer updates
+- Folder synchronization
+- Delete synchronization
+- Move synchronization
+
+This functionality is no longer considered a blocker for Version 1 and will be completed during a future maintenance milestone.
+
+---
+
+# Version 1 Focus
+
+The primary objective is now to deliver a usable AI-powered IDE rather than a feature-complete clone of VS Code.
+
+Version 1 should prioritize:
+
+- Stable editing
+- Fast navigation
+- AI-assisted coding
+- Intelligent retrieval
+- AI code review
+- AI refactoring
+- AI explanations
+- Smooth developer workflow
+
+Secondary improvements such as advanced Explorer synchronization can be completed after Version 1 has been released.
+
+---
+
+# Current Status
+
+## Backend
+
+✅ Stable
+
+## AI Pipeline
+
+✅ Stable
+
+## Retrieval
+
+✅ Stable
+
+## Code Intelligence
+
+✅ Stable
+
+## Editor
+
+✅ Stable
+
+## Navigation
+
+✅ Stable
+
+## Live File Synchronization
+
+🟡 Functional
+
+## Incremental Explorer Synchronization
+
+🟡 Foundation completed
+
+⚠ Deferred until after Version 1
+
+---
+
+# Revised Immediate Task
+
+Continue development with:
+
+1. Command Palette improvements
+2. AI workflow enhancements
+3. Problems & Diagnostics
+4. AI Review
+5. AI Refactoring
+6. Git integration
+7. Integrated terminal
+
+Explorer incremental synchronization will be revisited after the Version 1 feature set is complete.

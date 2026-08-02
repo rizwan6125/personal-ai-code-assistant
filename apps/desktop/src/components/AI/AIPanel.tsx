@@ -1,9 +1,17 @@
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import { useAIContext } from "../../context/AIContext";
+
+import AIHeader from "./AIHeader";
+import AITabBar, {
+  type AITab,
+} from "./AITabBar";
 
 import AIChat from "./AIChat";
-import EditPreview from "./EditPreview";
-
-import { useEdit } from "../../hooks/useEdit";
+import AIEditWorkspace from "./AIEditWorkspace";
 
 import "./AIPanel.css";
 
@@ -15,6 +23,7 @@ interface CurrentFile {
 
 interface AIPanelProps {
   projectPath: string;
+
   currentFile?: CurrentFile;
 
   onApplyPreview?: (
@@ -23,13 +32,14 @@ interface AIPanelProps {
   ) => void;
 }
 
-type AITab = "chat" | "edit";
-
 /**
- * AI Workspace Panel
+ * AI Workspace
  *
- * - Chat
- * - AI Code Edit
+ * Responsibilities
+ * - Header
+ * - Tab Navigation
+ * - Route to active AI workspace
+ * - Automatically switch tabs when an AI workflow executes
  */
 export default function AIPanel({
   projectPath,
@@ -39,88 +49,58 @@ export default function AIPanel({
   const [activeTab, setActiveTab] =
     useState<AITab>("chat");
 
-  const [instruction, setInstruction] =
-    useState("");
+  const { state } =
+    useAIContext();
 
-  const {
-    edit,
-    loading,
-    error,
-    result,
-    clear,
-  } = useEdit();
-
-  async function handleGenerate() {
-    if (!currentFile) {
+  /**
+   * Automatically switch to the
+   * appropriate tab after an AI
+   * workflow is executed.
+   */
+  useEffect(() => {
+    if (!state.workflow) {
       return;
     }
 
-    if (!instruction.trim()) {
-      return;
+    switch (state.workflow) {
+      case "chat":
+        setActiveTab("chat");
+        break;
+
+      case "explain":
+        setActiveTab("explain");
+        break;
+
+      case "review":
+        setActiveTab("review");
+        break;
+
+      case "refactor":
+        setActiveTab("refactor");
+        break;
+
+      case "tests":
+        setActiveTab("tests");
+        break;
+
+      case "documentation":
+        setActiveTab("docs");
+        break;
+
+      case "generate":
+        setActiveTab("edit");
+        break;
     }
-
-    try {
-      await edit({
-        projectPath,
-        file: currentFile.path,
-        content: currentFile.content,
-        instruction,
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  function handleReject() {
-    clear();
-  }
-
-  function handleAccept() {
-    if (!result || !currentFile) {
-      return;
-    }
-
-    onApplyPreview?.(
-      result.preview,
-      currentFile
-    );
-
-    clear();
-  }
+  }, [state.workflow]);
 
   return (
     <div className="ai-panel">
-      <div className="ai-panel-header">
-        🤖 AI Workspace
-      </div>
+      <AIHeader />
 
-      <div className="ai-tabs">
-        <button
-          className={
-            activeTab === "chat"
-              ? "active"
-              : ""
-          }
-          onClick={() =>
-            setActiveTab("chat")
-          }
-        >
-          💬 Chat
-        </button>
-
-        <button
-          className={
-            activeTab === "edit"
-              ? "active"
-              : ""
-          }
-          onClick={() =>
-            setActiveTab("edit")
-          }
-        >
-          ✏ Edit
-        </button>
-      </div>
+      <AITabBar
+        activeTab={activeTab}
+        onChange={setActiveTab}
+      />
 
       <div className="ai-panel-content">
         {activeTab === "chat" && (
@@ -131,51 +111,106 @@ export default function AIPanel({
         )}
 
         {activeTab === "edit" && (
-          <div className="edit-workspace">
-            <div className="edit-form">
-              <h3>AI Code Edit</h3>
+          <AIEditWorkspace
+            projectPath={projectPath}
+            currentFile={currentFile}
+            onApplyPreview={
+              onApplyPreview
+            }
+          />
+        )}
 
-              <textarea
-                value={instruction}
-                onChange={(e) =>
-                  setInstruction(
-                    e.target.value
-                  )
-                }
-                placeholder="Describe the code change..."
-                rows={5}
-              />
+        {activeTab === "explain" && (
+          <div className="ai-placeholder">
+            <h3>✨ Explain</h3>
 
-              <button
-                onClick={
-                  handleGenerate
-                }
-                disabled={
-                  loading ||
-                  !currentFile
-                }
-              >
-                {loading
-                  ? "Generating..."
-                  : "Generate Changes"}
-              </button>
-            </div>
+            {state.loading && (
+              <p>Generating...</p>
+            )}
 
-            <EditPreview
-              originalContent={
-                currentFile?.content ??
-                ""
-              }
-              result={result}
-              loading={loading}
-              error={error}
-              onAccept={
-                handleAccept
-              }
-              onReject={
-                handleReject
-              }
-            />
+            {state.error && (
+              <pre>
+                {state.error.message}
+              </pre>
+            )}
+
+            {state.response && (
+              <pre>
+                {state.response.markdown}
+              </pre>
+            )}
+
+            {!state.loading &&
+              !state.response &&
+              !state.error && (
+                <p>
+                  Explain the
+                  currently selected
+                  file.
+                </p>
+              )}
+          </div>
+        )}
+
+        {activeTab === "review" && (
+          <div className="ai-placeholder">
+            <h3>🔍 Review</h3>
+
+            <p>
+              Coming in Phase 17.4
+            </p>
+          </div>
+        )}
+
+        {activeTab === "refactor" && (
+          <div className="ai-placeholder">
+            <h3>♻️ Refactor</h3>
+
+            {state.loading && (
+              <p>Generating...</p>
+            )}
+
+            {state.error && (
+              <pre>
+                {state.error.message}
+              </pre>
+            )}
+
+            {state.response && (
+              <pre>
+                {state.response.markdown}
+              </pre>
+            )}
+
+            {!state.loading &&
+              !state.response &&
+              !state.error && (
+                <p>
+                  Refactor the
+                  currently selected
+                  file.
+                </p>
+              )}
+          </div>
+        )}
+
+        {activeTab === "tests" && (
+          <div className="ai-placeholder">
+            <h3>🧪 Tests</h3>
+
+            <p>
+              Coming in Phase 17.6
+            </p>
+          </div>
+        )}
+
+        {activeTab === "docs" && (
+          <div className="ai-placeholder">
+            <h3>📄 Documentation</h3>
+
+            <p>
+              Coming in Phase 17.7
+            </p>
           </div>
         )}
       </div>

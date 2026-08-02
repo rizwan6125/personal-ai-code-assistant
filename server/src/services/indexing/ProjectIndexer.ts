@@ -11,143 +11,162 @@ import {
   projectStore,
 } from "./";
 
+import { fileWatcherManager } from "../file-watcher/FileWatcherManager";
+
 export class ProjectIndexer {
   async indexProject(
-  projectPath: string
-) {
-  projectStore.beginIndexing(
-    projectPath
-  );
-
-  try {
-    console.log(
-      "1. Scanning project..."
+    projectPath: string
+  ) {
+    projectStore.beginIndexing(
+      projectPath
     );
 
-    const projectTree =
-      await scanDirectory(
-        projectPath
+    try {
+      console.log(
+        "1. Scanning project..."
       );
 
-    console.log(
-      "2. Building file index..."
-    );
+      const projectTree =
+        await scanDirectory(
+          projectPath
+        );
 
-    const fileIndex =
-      await buildFileIndex(
-        projectTree
+      console.log(
+        "2. Building file index..."
       );
 
-    console.log(
-      "3. Building repository summary..."
-    );
+      const fileIndex =
+        await buildFileIndex(
+          projectTree
+        );
 
-    const repositorySummary =
-      new RepositorySummaryBuilder().build(
-        projectTree
+      console.log(
+        "3. Building repository summary..."
       );
 
-    console.log(
-      "4. Collecting TS files..."
-    );
+      const repositorySummary =
+        new RepositorySummaryBuilder().build(
+          projectTree
+        );
 
-    const rootFiles = fileIndex
-      .getAll()
-      .map(file => file.path)
-      .filter(
-        filePath =>
-          filePath.endsWith(".ts") ||
-          filePath.endsWith(".tsx")
+      console.log(
+        "4. Collecting TS files..."
       );
 
-    console.log(
-      `Found ${rootFiles.length} TypeScript files`
-    );
+      const rootFiles = fileIndex
+        .getAll()
+        .map((file) => file.path)
+        .filter(
+          (filePath) =>
+            filePath.endsWith(".ts") ||
+            filePath.endsWith(".tsx")
+        );
 
-    console.log(
-      "5. Building TypeScript Program..."
-    );
-
-    const program =
-      programBuilder.build(
-        rootFiles
+      console.log(
+        `Found ${rootFiles.length} TypeScript files`
       );
 
-    console.log(
-      "6. Building Import Graph..."
-    );
-
-    importGraphBuilder.build(
-      program
-    );
-
-    console.log(
-      "7. Building Language Service..."
-    );
-
-    const languageService =
-      languageServiceBuilder.build(
-        rootFiles
+      console.log(
+        "5. Building TypeScript Program..."
       );
 
-    console.log(
-      "8. Building Symbol Graph..."
-    );
+      const program =
+        programBuilder.build(
+          rootFiles
+        );
 
-    const symbolGraph =
-      symbolGraphBuilder.build(
+      console.log(
+        "6. Building Import Graph..."
+      );
+
+      importGraphBuilder.build(
         program
       );
 
-    console.log(
-      `Found ${symbolGraph.symbols.length} symbols`
-    );
+      console.log(
+        "7. Building Language Service..."
+      );
 
-    console.log(
-      "9. Updating project store..."
-    );
+      const languageService =
+        languageServiceBuilder.build(
+          rootFiles
+        );
 
-    projectStore.replace(
-      projectPath,
-      {
-        fileIndex,
-        projectTree,
+      console.log(
+        "8. Building Symbol Graph..."
+      );
+
+      const symbolGraph =
+        symbolGraphBuilder.build(
+          program
+        );
+
+      console.log(
+        `Found ${symbolGraph.symbols.length} symbols`
+      );
+
+      console.log(
+        "9. Updating project store..."
+      );
+
+      projectStore.replace(
+        projectPath,
+        {
+          fileIndex,
+          projectTree,
+          repositorySummary,
+          program,
+          languageService,
+          symbolGraph,
+          indexedAt: Date.now(),
+          version: 1,
+        }
+      );
+
+      console.log(
+        "=== AFTER REPLACE ==="
+      );
+      console.log(
+        projectStore.getProjects()
+      );
+      console.log(
+        projectStore.getProject(
+          projectPath
+        )
+      );
+
+      console.log(
+        "10. Building embeddings..."
+      );
+
+      await embeddingService.indexProject(
+        projectPath
+      );
+
+      console.log(
+        "11. Starting File Watcher..."
+      );
+
+      await fileWatcherManager.watch(
+        projectPath
+      );
+
+      console.log(
+        "12. Project indexing complete."
+      );
+
+      return {
+        tree: projectTree,
+        index: fileIndex,
         repositorySummary,
-        program,
-        languageService,
-        symbolGraph,
-        indexedAt: Date.now(),
-        version: 1,
-      }
-    );
-
-    console.log("=== AFTER REPLACE ===");
-console.log(projectStore.getProjects());
-console.log(projectStore.getProject(projectPath));
-
-    console.log(
-      "10. Building embeddings..."
-    );
-
-    await embeddingService.indexProject(
-      projectPath
-    );
-
-    console.log(
-      "11. Project indexing complete."
-    );
-
-    return {
-      tree: projectTree,
-      index: fileIndex,
-      repositorySummary,
-    };
-  } finally {
-    projectStore.finishIndexing(
-      projectPath
-    );
+      };
+    } finally {
+      projectStore.finishIndexing(
+        projectPath
+      );
+    }
   }
 }
-}
+
 export const projectIndexer =
   new ProjectIndexer();

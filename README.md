@@ -1,73 +1,122 @@
 # Personal AI Code Assistant
 
-> An AI-powered desktop IDE that understands your entire codebase before generating answers.
+> An AI-powered desktop IDE that understands your entire codebase before generating intelligent, repository-aware assistance.
 
-![Status](https://img.shields.io/badge/Status-Active-green)
+![Version](https://img.shields.io/badge/Version-v1.0-blue)
+![Status](https://img.shields.io/badge/Status-Active-success)
 ![Backend](https://img.shields.io/badge/Backend-Complete-success)
-![Frontend](https://img.shields.io/badge/Frontend-In%20Progress-orange)
+![Frontend](https://img.shields.io/badge/Frontend-Version%201%20In%20Progress-orange)
 ![License](https://img.shields.io/badge/License-Personal-blue)
 
 ---
 
 # Overview
 
-**Personal AI Code Assistant** is a repository-aware desktop development environment built with **React**, **Tauri**, **Express**, and **TypeScript**.
+**Personal AI Code Assistant** is a desktop AI-powered development environment built using **React**, **TypeScript**, **Tauri**, **Express**, and **Monaco Editor**.
 
-Unlike traditional AI chat applications that only understand pasted code snippets, this application first scans, indexes, and analyses an entire software project before communicating with an AI model.
+Unlike traditional AI chat applications that only understand pasted snippets, this application scans, indexes, analyses and understands an entire software repository before communicating with an AI model.
 
-The goal is to provide accurate, repository-aware AI assistance while remaining modular, extensible, and compatible with both local and cloud-hosted Large Language Models (LLMs).
+Its architecture combines:
+
+- Repository-aware Retrieval-Augmented Generation (RAG)
+- Intelligent project indexing
+- TypeScript Language Service
+- Symbol analysis
+- Modular AI providers
+- Modern IDE capabilities
+
+The long-term objective is to build a developer-first AI IDE comparable to Cursor and Windsurf while remaining modular, extensible and fully under developer control.
+
+---
+
+# Current Status
+
+## Version 1
+
+Approximately **80% complete**
+
+### Backend
+
+✅ Feature Complete
+
+### Frontend
+
+🚧 Advanced IDE Features in Progress
+
+Current work focuses on turning the application into a complete desktop IDE rather than a proof of concept.
 
 ---
 
 # Screenshots
 
-> Screenshots will be added as development progresses.
+Screenshots will be updated as Version 1 progresses.
 
 | Explorer | Editor |
 |----------|--------|
-| *(Coming Soon)* | *(Coming Soon)* |
+| Coming Soon | Coming Soon |
 
-| Search | AI Panel |
-|---------|----------|
-| *(Coming Soon)* | *(Coming Soon)* |
+| AI Panel | Problems Panel |
+|----------|----------------|
+| Coming Soon | Coming Soon |
 
 ---
 
-# Features
+# Core Features
 
-## Repository Understanding
+## Workspace
 
 - Recursive project scanner
-- Intelligent file indexing
-- Fast filename search
+- Intelligent workspace indexing
+- Multi-tab editor
+- Monaco Editor integration
+- Folder-first Explorer
+- Breadcrumb navigation
+- Search panel
+- Theme system
+- Status bar
+- Command Palette
+- Quick Open (Ctrl + P)
+- Workspace persistence
+- Modern IDE layout
+
+---
+
+## Repository Intelligence
+
+- Recursive project scanning
+- File indexing
 - Repository statistics
-- Folder-first explorer
+- Repository summary generation
 - Cross-platform path handling
+- Ignore rules
+- Fast filename lookup
+- Project vocabulary generation
+
+---
+
+## TypeScript Intelligence
+
+- TypeScript Program Builder
+- Language Service
+- Symbol Graph
+- Import Graph
+- Go To Definition
+- Diagnostics
+- Problems Panel
+- Click-to-navigate diagnostics
 
 ---
 
 ## AI Pipeline
 
-- Retrieval-Augmented Generation (RAG)
-- Keyword retrieval
-- Semantic retrieval foundation
+- Repository-aware RAG
+- Query Analyzer
+- Keyword Retrieval
 - Context Builder
 - Prompt Builder
-- Repository-aware AI context
-
----
-
-## Desktop IDE
-
-- Explorer
-- Monaco Editor
-- Multi-tab editing
-- Breadcrumb navigation
-- Search panel
-- AI editing panel
-- Theme system
-- Status bar
-- Command Palette
+- Context Service
+- Chat Service
+- AI editing workflow
 
 ---
 
@@ -75,91 +124,96 @@ The goal is to provide accurate, repository-aware AI assistance while remaining 
 
 ### Local
 
-- Ollama ✅
-- LM Studio *(planned)*
+- ✅ Ollama
+- 🚧 LM Studio
 
 ### Cloud
 
-- OpenAI *(architecture ready)*
-- OpenRouter *(planned)*
-- Claude *(planned)*
-- Gemini *(planned)*
+- ✅ OpenAI Architecture
+- 🚧 OpenRouter
+- 🚧 Claude
+- 🚧 Gemini
+
+Provider abstraction allows switching AI providers without changing application logic.
 
 ---
 
-# Current Status
+# IDE Features
 
-## Backend
+## Completed
 
-✅ Complete for current scope
-
-Completed:
-
-- Dependency Injection
-- Search Engine
-- Retrieval Pipeline
-- Context Builder
-- Prompt Builder
-- Chat Service
-- Provider Factory
-- Ollama Integration
-- Assistant API
-- Integration Tests
-
----
-
-## Frontend
-
-🟡 Active Development
-
-Completed:
-
-- IDE Layout
 - Explorer
 - Monaco Editor
+- Multi-tab editing
 - Search
+- Breadcrumbs
 - Theme System
-- AI Panel
+- Status Bar
 - Command Palette
-- Modular Architecture
+- AI Panel
+- Confirm Dialog
+- Diagnostics
+- Go To Definition
+- Bottom Problems Panel
+- Modular React architecture
 
-Current Focus:
+---
 
+## In Progress
+
+- Live Workspace Synchronisation
+- Workspace Tree Incremental Updates
+- Quick Open improvements
 - Command Palette 2.0
-- Quick Open
 - AI Conversation History
+
+---
+
+## Planned
+
 - Git Integration
 - Integrated Terminal
+- Streaming AI Responses
+- Workspace Memory
+- AI Code Review
+- AI Refactoring
 
 ---
 
 # Architecture
 
 ```text
-React + Tauri Desktop
-          │
-          ▼
-     Component Layer
-          │
-          ▼
-     Custom Hooks
-          │
-          ▼
-     API Services
-          │
-          ▼
-    Express Backend
-          │
- ┌────────┼─────────────┬─────────────┐
- ▼        ▼             ▼             ▼
-Scanner Retrieval   Context      Chat Service
-Service  Service    Service            │
- │        │             │              │
- ▼        ▼             ▼              ▼
-Index   Context    Prompt Builder   LLM Client
-                                       │
-                                       ▼
-                            Ollama / OpenAI
+                React + Tauri Desktop
+                        │
+                        ▼
+                Component Layer
+                        │
+                        ▼
+                 Custom React Hooks
+                        │
+                        ▼
+                 Workspace Services
+                        │
+                        ▼
+                  API Service Layer
+                        │
+                        ▼
+                  Express Backend
+                        │
+      ┌─────────────────┼─────────────────┐
+      ▼                 ▼                 ▼
+  Scanner          Retrieval         AI Services
+      │                 │                 │
+      ▼                 ▼                 ▼
+ File Index      Context Builder    Prompt Builder
+      │                 │                 │
+      ▼                 ▼                 ▼
+ Language Service   Symbol Graph     Provider Factory
+      │                                   │
+      └───────────────────────────────────┘
+                      │
+                      ▼
+              Ollama / OpenAI
 ```
 
 ---
@@ -171,6 +225,7 @@ Index   Context    Prompt Builder   LLM Client
 - React
 - TypeScript
 - Vite
+- Monaco Editor
 
 ## Desktop
 
@@ -182,11 +237,17 @@ Index   Context    Prompt Builder   LLM Client
 - Express
 - TypeScript
 
+## AI
+
+- Retrieval-Augmented Generation (RAG)
+- Ollama
+- OpenAI-ready architecture
+
 ## Workspace
 
 - npm Workspaces
-- Shared TypeScript Package
 - tsup
+- Shared TypeScript package
 
 ---
 
@@ -224,7 +285,7 @@ npm install
 
 # Environment Variables
 
-Create a `.env` file inside the server directory.
+Create a `.env` file inside the **server** folder.
 
 ```env
 PORT=3001
@@ -244,17 +305,15 @@ LLM_API_KEY=your_openai_api_key
 
 ---
 
-# Running the Project
+# Running
 
-## Start Backend
+Backend
 
 ```bash
 npm run dev
 ```
 
----
-
-## Start Desktop
+Desktop
 
 ```bash
 npm run tauri dev
@@ -262,21 +321,21 @@ npm run tauri dev
 
 ---
 
-# API Endpoints
+# API
 
-| Method | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/health` | Server health |
-| POST | `/scan` | Scan project |
-| POST | `/index` | Build index |
-| POST | `/search` | Search project |
-| POST | `/file` | Read file |
-| POST | `/retrieval` | Repository retrieval |
-| POST | `/assistant` | AI assistant |
+| Method | Endpoint |
+|---------|----------|
+| GET | /health |
+| POST | /scan |
+| POST | /index |
+| POST | /search |
+| POST | /file |
+| POST | /retrieval |
+| POST | /assistant |
 
 ---
 
-# Roadmap
+# Development Roadmap
 
 ## ✅ Completed
 
@@ -285,54 +344,96 @@ npm run tauri dev
 - Search Engine
 - Retrieval Pipeline
 - AI Context Builder
+- Prompt Builder
+- Chat Service
 - Ollama Integration
-- IDE Layout
-- Explorer
+- OpenAI-ready Architecture
 - Monaco Editor
-- Frontend Architecture Refactoring
+- Explorer
+- Diagnostics
+- Symbol Graph
+- Import Graph
+- Go To Definition
+- Problems Panel
+- Modular React Architecture
 
 ---
 
-## 🚧 In Progress
+## 🚧 Version 1
 
+- Live Workspace Synchronisation
+- Incremental Explorer Updates
 - Command Palette 2.0
 - Quick Open
 - AI Conversation History
 - Git Integration
 - Integrated Terminal
-- Problems Panel
 
 ---
 
 ## 🔮 Future
 
 - Semantic Search
-- Tree-sitter Integration
 - SQLite
-- AI Code Review
-- AI Refactoring
-- AI Documentation
+- Tree-sitter
 - Plugin System
+- AI Refactoring
+- AI Code Review
+- AI Documentation
 - Workspace Memory
-- Multi-Agent Support
+- Multi-Agent Architecture
 
 ---
 
 # Documentation
 
-Detailed documentation is available inside the **docs/** directory.
+Detailed documentation is available inside the **docs** folder.
 
-| File | Description |
-|------|-------------|
-| `00-project-tree.md` | Project folder structure |
-| `01-project-context.md` | Vision and objectives |
-| `02-architecture.md` | System architecture |
-| `03-development-log.md` | Development history |
-| `04-next-milestone.md` | Current milestone |
-| `05-decisions.md` | Architecture decisions |
-| `06-roadmap.md` | Development roadmap |
-| `07-session-context.md` | Current project state |
-| `08-ai-context.md` | AI continuation context |
+- 00-project-tree.md
+- 01-project-context.md
+- 02-architecture.md
+- 03-development-log.md
+- 04-next-milestone.md
+- 05-decisions.md
+- 06-roadmap.md
+- 07-session-context.md
+- 08-ai-context.md
+
+---
+
+# Design Principles
+
+The project follows:
+
+- Clean Architecture
+- SOLID Principles
+- Dependency Injection
+- Provider Pattern
+- Repository-aware AI
+- Component Composition
+- Custom React Hooks
+- Shared Domain Models
+- Strong TypeScript Typing
+- Incremental Development
+
+---
+
+# Long-Term Vision
+
+The goal is to evolve Personal AI Code Assistant into a fully featured AI-powered desktop IDE capable of:
+
+- Understanding complete software repositories
+- Repository-aware AI conversations
+- AI-assisted code generation
+- AI-assisted refactoring
+- AI code review
+- AI documentation generation
+- AI test generation
+- Intelligent project navigation
+- Local and cloud AI support
+- Workspace memory
+- Plugin ecosystem
+- Multi-agent development workflows
 
 ---
 
@@ -340,13 +441,14 @@ Detailed documentation is available inside the **docs/** directory.
 
 Contributions are welcome.
 
-Please:
+Please follow:
 
-- Follow Clean Architecture
-- Maintain SOLID principles
-- Use shared models from `@personal-ai/shared`
-- Update documentation where appropriate
-- Keep components and services focused on a single responsibility
+- Clean Architecture
+- SOLID principles
+- Shared models from `@personal-ai/shared`
+- Strong TypeScript typing
+- Single Responsibility Principle
+- Existing project structure
 
 ---
 
@@ -363,16 +465,17 @@ A production open-source licence may be selected in a future release.
 Developed as a long-term software engineering project exploring:
 
 - AI-assisted software development
-- Retrieval-Augmented Generation (RAG)
-- Desktop application development
+- Repository-aware Retrieval-Augmented Generation
+- Modern desktop IDE architecture
+- TypeScript language intelligence
 - Clean Architecture
-- Repository-aware AI systems
+- Intelligent developer tooling
 
 ---
 
 # Acknowledgements
 
-Inspired by modern AI development tools, Retrieval-Augmented Generation (RAG), and the open-source community.
+Inspired by modern AI-powered development environments including Cursor, Windsurf, VS Code, and the open-source AI ecosystem.
 
 ---
 

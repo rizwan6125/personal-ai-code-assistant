@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -6,8 +8,8 @@ import {
 } from "react-syntax-highlighter";
 
 import {
-  vscDarkPlus,
   prism,
+  vscDarkPlus,
 } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -21,11 +23,28 @@ export default function MarkdownMessage({
 }: MarkdownMessageProps) {
   const { theme } = useTheme();
 
-  async function copyCode(code: string) {
+  const [copiedLanguage, setCopiedLanguage] =
+    useState<string | null>(null);
+
+  async function copyCode(
+    code: string,
+    language: string
+  ) {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(
+        code
+      );
+
+      setCopiedLanguage(language);
+
+      setTimeout(() => {
+        setCopiedLanguage(null);
+      }, 1500);
     } catch (error) {
-      console.error("Copy failed:", error);
+      console.error(
+        "Copy failed:",
+        error
+      );
     }
   }
 
@@ -33,9 +52,10 @@ export default function MarkdownMessage({
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        code(props) {
-          const { children, className } = props;
-
+        code({
+          children,
+          className,
+        }) {
           const match =
             /language-(\w+)/.exec(
               className ?? ""
@@ -62,11 +82,18 @@ export default function MarkdownMessage({
                 <span>{language}</span>
 
                 <button
-                  onClick={() =>
-                    copyCode(code)
-                  }
+                  type="button"
+                  onClick={() => {
+                    void copyCode(
+                      code,
+                      language
+                    );
+                  }}
                 >
-                  Copy
+                  {copiedLanguage ===
+                  language
+                    ? "✅ Copied"
+                    : "📋 Copy"}
                 </button>
               </div>
 

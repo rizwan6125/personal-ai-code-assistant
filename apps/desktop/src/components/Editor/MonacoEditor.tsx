@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import Editor, {
   type OnMount,
 } from "@monaco-editor/react";
@@ -10,6 +9,8 @@ import { useTheme } from "../../context/ThemeContext";
 import type { Diagnostic } from "../../types/diagnostics";
 
 import { registerLanguageProviders } from "../../editor/registerLanguageProviders";
+import { LanguageServiceManager } from "../../editor/LanguageServiceManager";
+import { navigationService } from "../../editor/NavigationService";
 
 interface MonacoEditorProps {
   fileName: string;
@@ -54,115 +55,167 @@ export default function MonacoEditor({
     "/"
   )}`;
 
-  useEffect(() => {
-    console.log("==================================");
-    console.log("📄 FILE CHANGED");
-    console.log(filePath);
-    console.log("==================================");
-  }, [filePath]);
-
   const handleMount: OnMount = (
-  editor,
-  monaco
-) => {
-  console.log("==================================");
-  console.log("🚀 MONACO MOUNT");
-  console.log(filePath);
-  console.log("==================================");
-
-  navigation?.registerEditor(
-    filePath,
-    editor
-  );
-
-  registerLanguageProviders(monaco);
-
-const action = editor.getAction("editor.action.revealDefinition");
-
-console.log("Reveal Definition Action:", action);
-
-  // 👇 ADD THESE LINES HERE
-  editor.onDidAttemptReadOnlyEdit(() => {
-    console.log("Read-only edit attempted");
-  });
-
-  editor.addCommand(monaco.KeyCode.F12, () => {
-    console.log("🔥 Custom F12 command");
-  });
-
-  // Existing code continues...
-  editor.onDidChangeCursorPosition((e) => {
-    console.log(
-      "🎯 CURSOR:",
+    editor,
+    monaco
+  ) => {
+    navigation?.registerEditor(
       filePath,
-      e.position.lineNumber,
-      e.position.column
+      editor
     );
-  });
 
-  editor.onDidChangeModel(() => {
-    console.log("🔄 MODEL CHANGED:", filePath);
-  });
+    registerLanguageProviders(monaco);
 
-editor.onDidChangeModelContent(() => {
-  console.log("📝 MODEL CONTENT CHANGED:", filePath);
-});
+    const goToDefinition = async (
+      model: Monaco.editor.ITextModel,
+      position: Monaco.Position
+    ) => {
+      const definition =
+        await LanguageServiceManager
+          .getInstance()
+          .provideDefinition(
+            model,
+            position
+          );
+
+      if (!definition) {
+        return;
+      }
+
+      await navigationService.navigate(
+        definition
+      );
+    };
+
+    editor.addAction({
+      id: "test-f12",
+
+      label: "Go To Definition",
+
+      keybindings: [
+        monaco.KeyCode.F12,
+      ],
+
+      run: async () => {
+        const model =
+          editor.getModel();
+
+        const position =
+          editor.getPosition();
+
+        if (
+          !model ||
+          !position
+        ) {
+          return;
+        }
+
+        await goToDefinition(
+          model,
+          position
+        );
+      },
+    });
+
+    editor.onMouseDown(
+      async (e) => {
+        if (!e.event.ctrlKey) {
+          return;
+        }
+
+        if (
+          e.target.type !==
+          monaco.editor
+            .MouseTargetType
+            .CONTENT_TEXT
+        ) {
+          return;
+        }
+
+        const position =
+          e.target.position;
+
+        if (!position) {
+          return;
+        }
+
+        const model =
+          editor.getModel();
+
+        if (!model) {
+          return;
+        }
+
+        await goToDefinition(
+          model,
+          position
+        );
+
+        e.event.preventDefault();
+        e.event.stopPropagation();
+      }
+    );
 
     const updateMarkers = () => {
-      const model = editor.getModel();
-
-      console.log("==================================");
-      console.log("filePath prop:", filePath);
-      console.log(
-        "model.uri.toString():",
-        model?.uri.toString()
-      );
-      console.log(
-        "model.uri.fsPath:",
-        model?.uri.fsPath
-      );
-      console.log("==================================");
+      const model =
+        editor.getModel();
 
       if (!model) {
         return;
       }
 
       const markers =
-        monaco.editor.getModelMarkers({
-          resource: model.uri,
-        });
+        monaco.editor.getModelMarkers(
+          {
+            resource: model.uri,
+          }
+        );
 
-      const diagnostics: Diagnostic[] = markers.map(
-  (
-    marker: Monaco.editor.IMarker,
-    index: number
-  ) => ({
-    id: `${index}`,
-    severity:
-      marker.severity === monaco.MarkerSeverity.Error
-        ? "error"
-        : marker.severity === monaco.MarkerSeverity.Warning
-        ? "warning"
-        : "info",
+      const diagnostics: Diagnostic[] =
+        markers.map(
+          (
+            marker: Monaco.editor.IMarker,
+            index: number
+          ) => ({
+            id: `${index}`,
 
-    message: marker.message,
+            severity:
+              marker.severity ===
+              monaco.MarkerSeverity.Error
+                ? "error"
+                : marker.severity ===
+                  monaco.MarkerSeverity.Warning
+                ? "warning"
+                : "info",
 
-    filePath: model.uri.fsPath,
+            message:
+              marker.message,
 
-    relativePath,
+            filePath:
+              model.uri.fsPath,
 
-    line: marker.startLineNumber,
+            relativePath,
 
-    column: marker.startColumn,
+            line:
+              marker.startLineNumber,
 
-    source: marker.source ?? "Monaco",
+            column:
+              marker.startColumn,
 
-    code:
-      typeof marker.code === "string"
-        ? marker.code
-        : String(marker.code?.value ?? ""),
-  })
-);
+            source:
+              marker.source ??
+              "Monaco",
+
+            code:
+              typeof marker.code ===
+              "string"
+                ? marker.code
+                : String(
+                    marker.code
+                      ?.value ?? ""
+                  ),
+          })
+        );
 
       onDiagnosticsChange?.(
         diagnostics
@@ -177,11 +230,6 @@ editor.onDidChangeModelContent(() => {
       );
 
     editor.onDidDispose(() => {
-      console.log("==================================");
-      console.log("🗑️ MONACO DISPOSE");
-      console.log(filePath);
-      console.log("==================================");
-
       disposable.dispose();
 
       navigation?.unregisterEditor(

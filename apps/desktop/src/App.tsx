@@ -33,14 +33,23 @@ import { useDiagnostics } from "./hooks/useDiagnostics";
 
 import { useEditorNavigation } from "./hooks/useEditorNavigation";
 
+import { useAI } from "./hooks/ai/useAI";
+
 import { findFileNode } from "./utils/findFileNode";
 
-import {
-  setDefinitionHandler,
-  clearDefinitionHandler,
-} from "./editor/events";
+
 
 import { LanguageServiceManager } from "./editor/LanguageServiceManager";
+
+import type { DefinitionLocation } from "@personal-ai/shared";
+
+import { navigationService } from "./editor/NavigationService";
+
+import { fileSyncService } from "./services/FileSyncService";
+
+import { useLiveFileSync } from "./hooks/useLiveFileSync";
+
+import { useWorkspaceSync } from "./hooks/useWorkspaceSync";
 
 import "./App.css";
 
@@ -53,22 +62,24 @@ function App() {
     setOpen: setCommandPaletteOpen,
   } = useCommandPalette();
 
-  const {
-    projectPath,
-    setProjectPath,
-    tree,
-    loading,
-    status,
-    error,
-    scan,
-    setStatus,
-    setError,
-  } = useWorkspace();
+ const {
+  projectPath,
+  setProjectPath,
+  tree,
+  loading,
+  status,
+  error,
+  scan,
+  refreshTree,
+  setStatus,
+  setError,
+} = useWorkspace();
 
   const {
   tabs,
   activeTabIndex,
   openTab,
+  refreshTab,
   closeTab,
   selectTab,
   selectFile,
@@ -96,18 +107,20 @@ function App() {
   } = useSearch();
 
   const {
-    openFile: handleFileClick,
-    openSearchResult:
-      handleSearchResultClick,
-    saveCurrentFile,
-    applyPreview:
-      handleApplyPreview,
-  } = useFileActions({
+  openFile: handleFileClick,
+  reloadFile,
+  openSearchResult:
+    handleSearchResultClick,
+  saveCurrentFile,
+  applyPreview:
+    handleApplyPreview,
+} = useFileActions({
     selectedFile,
     getContent,
     markSaved,
     openTab,
     applyContent,
+    refreshTab,
     setStatus,
     setError,
   });
@@ -212,7 +225,76 @@ const {
   updateDiagnostics,
 } = useDiagnostics();
 
+
 const navigation = useEditorNavigation();
+
+const ai = useAI();
+
+async function handleDefinition(
+  definition: DefinitionLocation
+) {
+  console.log("================================");
+  console.log("🚀 handleDefinition()");
+  console.log(definition);
+  console.log("================================");
+
+  const existingTab = tabs.find(
+    (tab) =>
+      tab.file.path === definition.filePath
+  );
+
+  if (existingTab) {
+    console.log("✅ File already open");
+    console.log(existingTab.file.path);
+
+    selectFile(existingTab.file.path);
+
+    await navigation.waitForEditor(
+      existingTab.file.path
+    );
+
+    console.log("➡ goToOffset()");
+    navigation.goToOffset({
+      filePath: existingTab.file.path,
+      offset: definition.textSpan.start,
+    });
+
+    return;
+  }
+
+  console.log("📂 File not open. Opening...");
+
+  if (!tree) {
+    console.log("❌ Tree is null");
+    return;
+  }
+
+  const node = findFileNode(
+    tree,
+    definition.relativePath
+  );
+
+  console.log("findFileNode:", node);
+
+  if (!node) {
+    console.log("❌ Node not found");
+    return;
+  }
+
+  await handleFileClick(node);
+
+  console.log("⏳ Waiting for editor...");
+  await navigation.waitForEditor(node.path);
+
+  console.log("➡ goToOffset()");
+  navigation.goToOffset({
+    filePath: node.path,
+    offset: definition.textSpan.start,
+  });
+
+  console.log("✅ Navigation complete");
+}
+
 
 useEffect(() => {
   console.log("====================================");
@@ -225,76 +307,34 @@ useEffect(() => {
 }, [projectPath]);
 
 useEffect(() => {
-  setDefinitionHandler(async (definition) => {
-
-    console.log("================================");
-console.log("APP HANDLER");
-console.log(definition);
-console.log("================================");
-
-    if (!tree) {
-      return;
-    }
-
-console.log("================================");
-console.log("Definition:", definition);
-console.log("relativePath:", definition.relativePath);
-
-    const node = findFileNode(
-      tree,
-      definition.relativePath
-    );
-
-console.log("Found node:", node);
-console.log("================================");
-
-    if (!node) {
-      return;
-    }
-
-    const existingTab = tabs.find(
-      (tab) =>
-        tab.file.relativePath ===
-        node.relativePath
-    );
-
-    
-    if (!existingTab) {
-
-      console.log("OPENING FILE");
-      await handleFileClick(node);
-
-      console.log("After handleFileClick()");
-
-console.log("active:", activeTabIndex);
-    } else {
-
-      console.log("SELECT TAB");
-      selectFile(existingTab.file.path);
-    }
-
-    await navigation.waitForEditor(
-      node.relativePath
-    );
-
-    console.log("MOVE CURSOR");
-    navigation.goToOffset({
-      filePath: node.relativePath,
-      offset: definition.textSpan.start,
-    });
-  });
+  navigationService.register(handleDefinition);
 
   return () => {
-    clearDefinitionHandler();
+    navigationService.unregister();
   };
-}, [
-  tree,
-  navigation,
+}, [handleDefinition]);
+
+useEffect(() => {
+  fileSyncService.connect();
+
+  return () => {
+    fileSyncService.disconnect();
+  };
+}, []);
+
+useLiveFileSync({
   tabs,
-  activeTabIndex,
-  handleFileClick,
-  selectFile,
-]);
+  reloadFile,
+});
+
+console.log("② Before WorkspaceSync");
+
+
+useWorkspaceSync({
+  refreshTree,
+});
+
+console.log("③ After WorkspaceSync");
 
 const commands = useAppCommands({
   activeTabIndex,
@@ -316,12 +356,54 @@ const commands = useAppCommands({
   },
 
   onRefactor: () => {
-    console.log("AI Refactor");
-  },
+  void handleRefactor();
+},
 });
 
 console.log("selectedFile =", selectedFile);
 console.log("selectedFile.path =", selectedFile?.path);
+
+async function handleExplain() {
+  if (!selectedFile) {
+    return;
+  }
+
+  await ai.explain({
+    prompt: "Explain this code.",
+
+    code: fileContent,
+
+    filename: selectedFile.relativePath,
+
+    language: undefined,
+
+    selection: "",
+
+    instruction: "",
+  });
+}
+
+async function handleRefactor() {
+  if (!selectedFile) {
+    return;
+  }
+
+  await ai.refactor({
+    prompt:
+      "Refactor this code while preserving behavior. Improve readability, maintainability, and performance where appropriate.",
+
+    code: fileContent,
+
+    filename:
+      selectedFile.relativePath,
+
+    language: undefined,
+
+    selection: "",
+
+    instruction: "",
+  });
+}
 
 return (
   <div className="app">
@@ -366,7 +448,7 @@ return (
             />
           }
           editor={
-            <EditorWorkspace
+           <EditorWorkspace
   tabs={tabs}
   activeTabIndex={activeTabIndex}
   onSelectTab={selectTab}
@@ -379,6 +461,15 @@ return (
   onContentChange={setContent}
   onDiagnosticsChange={updateDiagnostics}
   navigation={navigation}
+
+  onExplain={() => {
+    void handleExplain();
+  }}
+
+  onRefactor={() => {
+    void handleRefactor();
+  }}
+
   onSave={() => {
     void saveCurrentFile();
   }}
@@ -411,6 +502,9 @@ return (
     diagnostics={diagnostics}
     onSelectDiagnostic={async (
       diagnostic
+
+
+      
     ) => {
       const existingTab = tabs.find(
         (tab) =>
@@ -419,21 +513,20 @@ return (
       );
 
       if (existingTab) {
-        selectFile(existingTab.file.path);
+  selectFile(existingTab.file.path);
 
-        navigation.goToLocation({
-          filePath:
-            diagnostic.relativePath,
-          line: diagnostic.line,
-          column: diagnostic.column,
-        });
+  await navigation.waitForEditor(
+    existingTab.file.path
+  );
 
-        return;
-      }
+  navigation.goToLocation({
+    filePath: existingTab.file.path,
+    line: diagnostic.line,
+    column: diagnostic.column,
+  });
 
-      if (!tree) {
-        return;
-      }
+  return;
+}
 
       const node = findFileNode(
         tree,
@@ -447,11 +540,11 @@ return (
       await handleFileClick(node);
 
 await navigation.waitForEditor(
-  node.relativePath
+  node.path
 );
 
 navigation.goToLocation({
-  filePath: node.relativePath,
+  filePath: node.path,
   line: diagnostic.line,
   column: diagnostic.column,
 });
